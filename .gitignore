@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+.pnp
+.pnp.js
+
+# Builds y salidas
+dist/
+build/
+coverage/
+
+# Entorno y secretos
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# LaTeX temporales
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# SO e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

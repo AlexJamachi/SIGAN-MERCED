@@ -1,0 +1,118 @@
+/* ============================================
+   SIGEN-EDU — CYBER-NEOBRUTAL WINE DESIGN TOKENS
+   Base: Proyecto 05 (Alex Jamachi)
+   Palette: Color Vino Vibrante (No tan oscuro)
+   ============================================ */
+
+:root {
+  /* 1. Wine Color Scale (Vino Vibrante, rico y luminoso) */
+  --wine-950: #1B050E;
+  --wine-900: #330A1B;
+  --wine-850: #460E25;
+  --wine-800: #5C1232;
+  --wine-700: #7E1844;
+  --wine-600: #A81C57; /* Vino Principal / Brand Accent */
+  --wine-500: #C92A6B; /* Vino Brillante / Hover */
+  --wine-400: #E64E8C; /* Vino Claro / Badges y Glows */
+  --wine-300: #F381B0;
+  --wine-200: #FBC0D6;
+  --wine-100: #FDE9F1;
+  --wine-50:  #FFF5F8;
+
+  /* 2. Dark Cyber Surfaces (Obsidian + Tint Vino) */
+  --bg-void: #060204;
+  --bg-canvas: #0C0508;
+  --bg-surface: #140A10;
+  --bg-surface-hover: #1E0F18;
+  --bg-surface-active: #27131F;
+  --bg-nested: #090406;
+  --bg-overlay: rgba(6, 2, 4, 0.85);
+
+  /* 3. Accents & Semantics (Contraste escolar y estado de notas) */
+  --teal-900: #064E3B;
+  --teal-700: #047857;
+  --teal-600: #059669;
+  --teal-500: #10B981;
+  --teal-400: #34D399; /* Aprobado (>= 51 pts) */
+  --teal-300: #6EE7B7;
+
+  --amber-900: #78350F;
+  --amber-700: #B45309;
+  --amber-600: #D97706;
+  --amber-500: #F59E0B;
+  --amber-400: #FBBF24; /* En Riesgo (40 - 50 pts) */
+
+  --rose-900: #4C0519;
+  --rose-700: #9F1239;
+  --rose-600: #E11D48;
+  --rose-500: #F43F5E; /* Reprobado (< 40 pts) */
+  --rose-400: #FB7185;
+
+  --cyan-400: #22D3EE;
+  --violet-400: #A78BFA;
+
+  /* Text Hierarchy */
+  --text-heading: #FFF1F5;
+  --text-body: #E2D7DD;
+  --text-muted: #9E8893;
+  --text-subtle: #68535E;
+  --text-wine: #F381B0;
+  --text-teal: #34D399;
+  --text-amber: #FBBF24;
+  --text-inverse: #0C0508;
+
+  /* 4. Typography Tokens */
+  --font-display: 'Syne', sans-serif;
+  --font-tech: 'Chakra Petch', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-unbounded: 'Unbounded', sans-serif;
+
+  /* Font Sizes */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  /* 5. Neo-Brutalist Borders */
+  --border-subtle: 1px solid rgba(255, 241, 245, 0.08);
+  --border-muted: 1.5px solid #330A1B;
+  --border-default: 2px solid #5C1232;
+  --border-wine: 2px solid var(--wine-600);
+  --border-wine-bright: 2px solid var(--wine-500);
+  --border-focus: 2px solid var(--wine-400);
+  --border-teal: 2px solid var(--teal-500);
+  --border-amber: 2px solid var(--amber-500);
+  --border-rose: 2px solid var(--rose-500);
+
+  /* 6. Border Radius */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  /* 7. Neo-Brutalist Hard Shadows */
+  --shadow-hard-xs: 2px 2px 0px #330A1B;
+  --shadow-hard-sm: 3px 3px 0px #330A1B;
+  --shadow-hard-md: 4px 4px 0px #460E25;
+  --shadow-hard-lg: 6px 6px 0px #5C1232;
+  --shadow-hard-wine: 4px 4px 0px var(--wine-600);
+  --shadow-hard-teal: 4px 4px 0px var(--teal-700);
+
+  /* Ambient & Glows */
+  --shadow-ambient: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-glow-wine: 0 0 24px rgba(168, 28, 87, 0.35);
+  --shadow-glow-teal: 0 0 20px rgba(52, 211, 153, 0.25);
+
+  /* Transitions */
+  --ease-brutal: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 0.15s var(--ease-brutal);
+  --transition-normal: 0.25s var(--ease-brutal);
+}

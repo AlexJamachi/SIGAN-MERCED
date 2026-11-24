@@ -1,0 +1,193 @@
+\documentclass[10pt,letterpaper]{article}
+
+% --- PAQUETES FUNDAMENTALES ---
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+% MÁRGENES NORMALES SEGÚN ESPECIFICACIÓN: Sup=2.5cm, Inf=2.5cm, Izq=3cm, Der=3cm
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=3cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tcolorbox}
+\usepackage{microtype}
+\usepackage{setspace}            % Control de interlineado (1.25x)
+\usepackage[hidelinks]{hyperref}
+
+% --- CONFIGURACIÓN DE INTERLINEADO (1.25x PARA MÁXIMA LEGIBILIDAD) ---
+\setstretch{1.25}
+
+% --- CONTROL ESTRICTO DE MÁRGENES (EVITA OVERFULL HBOX) ---
+\emergencystretch=2.5em
+\tolerance=2000
+\hfuzz=0.5pt
+
+% --- DEFINICIÓN DE COLORES ---
+\definecolor{primary}{RGB}{114, 9, 39}       % Color Vino Institucional (#720927)
+\definecolor{primaryDark}{RGB}{80, 5, 26}
+\definecolor{primaryLight}{RGB}{252, 245, 247}
+\definecolor{gris}{RGB}{105, 105, 105}
+\definecolor{grisClaro}{RGB}{245, 245, 247}
+
+% --- CONFIGURACIÓN DE ENCABEZADOS Y PIE DE PÁGINA ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Encabezado y pie para página 2
+\fancyhead[L]{\small\textcolor{primary}{\textbf{UMSA}} \textbar\ \small Informática -- Desarrollo Web Backend}
+\fancyhead[R]{\small\textcolor{gris}{SIGAN-MERCED -- U.E. La Merced B (Secundaria)}}
+\fancyfoot[L]{\footnotesize\textcolor{gris}{Univ. Alex Arturo Jamachi Condori}}
+\fancyfoot[R]{\footnotesize\textcolor{primary}{\textbf{Página \thepage\ de \pageref{LastPage}}}}
+
+% Configuración de títulos compactos y equilibrados
+\titleformat{\section}{\color{primary}\bfseries\small}{\thesection.}{0.4em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+
+\titleformat{\subsection}{\color{primaryDark}\bfseries\footnotesize}{\thesubsection.}{0.35em}{}
+\titlespacing*{\subsection}{0pt}{2.5pt}{1.5pt}
+
+% Listas compactas
+\setlist{noitemsep, topsep=1pt, parsep=0.5pt, partopsep=0pt, leftmargin=11pt}
+
+\begin{document}
+
+% =========================================================================
+% PÁGINA 1: CABECERA, DESCRIPCIÓN/DESTINATARIOS Y MÓDULOS 1 AL 3
+% =========================================================================
+\thispagestyle{plain}
+
+% --- TABLA DE CABECERA (ESTRICTAMENTE SEGÚN ESPECIFICACIÓN) ---
+\noindent
+\begin{tabularx}{\textwidth}{|p{2.3cm}|X|c|}
+\hline
+\rowcolor{primary}
+\multicolumn{2}{|c|}{\textcolor{white}{\small\textbf{Universidad Mayor de San Andrés}}} &
+\multirow{7}{*}{%
+    \cellcolor{primary!8}%
+    \begin{minipage}[c][2.8cm][c]{2.0cm}%
+        \centering
+        {\tiny\color{gris}\textbf{Inicial ap. paterno}}\\[3pt]
+        \fontsize{38}{42}\selectfont
+        \textcolor{primary}{\textbf{J}}
+    \end{minipage}%
+} \\
+\hline
+{\small\textbf{Ap. Paterno:}} & {\small Jamachi} & \\
+\cline{1-2}
+{\small\textbf{Ap. Materno:}} & {\small Condori} & \\
+\cline{1-2}
+{\small\textbf{Nombres:}} & {\small Alex Arturo} & \\
+\cline{1-2}
+{\small\textbf{Docente:}} & {\small Lic. Jhonny Roberto Felipez Andrade} & \\
+\cline{1-2}
+{\small\textbf{Materia:}} & {\small Desarrollo Web Backend} & \\
+\cline{1-2}
+{\small\textbf{Fecha:}} & {\small 29/09/2026} & \\
+\hline
+\end{tabularx}
+
+\vspace{0.2cm}
+
+% --- BANNER IDENTIFICADOR DEL PROYECTO ---
+\begin{tcolorbox}[colback=primaryLight, colframe=primary, arc=1.5mm, boxrule=0.7pt, left=5pt, right=5pt, top=2.5pt, bottom=2.5pt]
+    \centering
+    {\normalsize\bfseries\textcolor{primary}{SISTEMA INTEGRAL DE GESTIÓN ACADÉMICA Y NOTAS (SIGAN-MERCED)}}\\[1pt]
+    {\footnotesize\textbf{Backend en NestJS para la Unidad Educativa ``La Merced B'' (RUE: 80730166 -- Secundaria)}}
+\end{tcolorbox}
+
+\section{Descripción del Sistema y Destinatarios}
+\textbf{SIGAN-MERCED} es una API RESTful modular desarrollada en \textbf{NestJS} para digitalizar el cuaderno pedagógico, centralizar calificaciones y habilitar la consulta individual de notas en la \textbf{Unidad Educativa ``La Merced B''} (Nivel Secundario Humanístico, Turno Tarde, RUE: 80730166), bajo la evaluación ministerial sobre 100 pts: Saber (35), Hacer (35), Ser-Decidir (20) y Auto (10).
+
+\noindent\textbf{Destinatarios del Sistema:} Dirección (supervisión y cierres), secretaría (libretas RUDE), plantel docente (asentamiento de notas), asesores de curso (tutoría integral) y \textbf{estudiantes de secundaria} (consulta individual de su boletín con aislamiento seguro).
+
+\section{Estructura Modular del Proyecto Backend (Módulos 1 a 3)}
+
+\subsection{Módulo 1: Configuración Institucional y Malla Curricular Secundaria}
+\begin{itemize}
+    \item \textbf{Propósito y Alcance:} Registro de datos del colegio (RUE: 80730166, Turno Tarde), gestión escolar activa, administración dinámica de la dirección en ejercicio y calibración de las 14 materias humanísticas.
+    \item \textbf{Datos y Endpoints:} Entidades \texttt{Institucion}, \texttt{GestionAcademica}, \texttt{Materia}; rutas \texttt{/api/v1/institucion} y \texttt{/api/v1/materias}.
+\end{itemize}
+
+\subsection{Módulo 2: Padrón Estudiantil y Distribución de Cursos (A, B, C)}
+\begin{itemize}
+    \item \textbf{Propósito y Alcance:} Filiación mediante código único \textbf{RUDE} y distribución de estudiantes en los 18 paralelos instalados (1° a 6° de Secundaria, paralelos A, B y C); sin gestión de cobro de matrículas al ser colegio fiscal.
+    \item \textbf{Datos y Endpoints:} Entidades \texttt{Estudiante}, \texttt{CursoParalelo}; rutas \texttt{/api/v1/estudiantes} y \texttt{/api/v1/cursos/:id/alumnos}.
+\end{itemize}
+
+\subsection{Módulo 3: Plantel Docente, Carga Horaria y Asesorías de Curso}
+\begin{itemize}
+    \item \textbf{Propósito y Alcance:} Registro de profesores de secundaria, asignación de materias por curso y designación flexible de tutores de curso (soporte para 1 o hasta 2 docentes asesores por paralelo).
+    \item \textbf{Datos y Endpoints:} Entidades \texttt{Docente}, \texttt{AsignacionMateria}, \texttt{AsesoriaCurso}; rutas \texttt{/api/v1/docentes} y \texttt{/api/v1/asesorias}.
+\end{itemize}
+
+\vfill
+\begin{center}
+    \tiny\textcolor{gris}{\textit{SIGAN-MERCED -- U.E. La Merced B (Nivel Secundario) -- Continúa en la Página 2...}}
+\end{center}
+
+% =========================================================================
+% PÁGINA 2: MÓDULOS 4 AL 7, ARQUITECTURA/STACK Y CONCLUSIÓN
+% =========================================================================
+\newpage
+
+\section{Estructura Modular del Proyecto Backend (Módulos 4 a 7)}
+
+\subsection{Módulo 4: Cuaderno Pedagógico Digital y Calificaciones Trimestrales}
+\begin{itemize}
+    \item \textbf{Propósito y Alcance:} Asentamiento transaccional de notas (T1, T2, T3) con cotas \textit{CHECK} (35/35/20/10), cálculo de condición (Aprobado $\ge 51$ / Reprobado $< 51$) y bloqueo de edición por cierre trimestral de dirección.
+    \item \textbf{Datos y Endpoints:} Entidades \texttt{CalificacionTrimestral}, \texttt{CierreTrimestre}; rutas \texttt{/api/v1/notas/matriz} y \texttt{/api/v1/notas/cerrar}.
+\end{itemize}
+
+\subsection{Módulo 5: Centralizador, Boletines Oficiales y Portal Estudiantil}
+\begin{itemize}
+    \item \textbf{Propósito y Alcance:} Promedios anuales, alertas tempranas de riesgo (40--50 pts), emisión de libretas RUDE y \textbf{portal de consulta para estudiantes} (aislamiento estricto por JWT sin IDOR tras cierre oficial).
+    \item \textbf{Datos y Endpoints:} Entidades \texttt{PromedioConsolidado}, \texttt{BoletinTrimestral}; rutas \texttt{/api/v1/boletines/:rude} y \texttt{/api/v1/estudiante/mi-boletin}.
+\end{itemize}
+
+\subsection{Módulo 6: Seguridad, Control de Acceso (RBAC) y Auditoría}
+\begin{itemize}
+    \item \textbf{Propósito y Alcance:} Autenticación JWT con NestJS Guards; 5 roles diferenciados (\textit{Director}, \textit{Docente}, \textit{Asesor}, \textit{Secretaría}, \textit{Estudiante} vía RUDE/fecha); bitácora inmutable de auditoría.
+    \item \textbf{Datos y Endpoints:} Entidades \texttt{Usuario}, \texttt{Rol}, \texttt{BitacoraAuditoria}; rutas \texttt{/api/v1/auth/login} y \texttt{/api/v1/auditoria/logs}.
+\end{itemize}
+
+\subsection{Módulo 7: Persistencia Relacional y Arquitectura Modular NestJS}
+\begin{itemize}
+    \item \textbf{Propósito y Alcance:} Módulos autocontenidos en TypeScript, persistencia en \textbf{PostgreSQL 16} mediante TypeORM, aislamiento MVCC (\textit{Read Committed}), índices compuestos y migraciones atómicas.
+    \item \textbf{Datos y Motor:} Tablas fuertemente tipadas con restricciones de motor, integridad referencial y triggers de auditoría.
+\end{itemize}
+
+\section{Arquitectura de Software y Stack Tecnológico}
+El backend implementa la arquitectura modular de \textbf{NestJS} estructurada en Controllers, Services y Repositorios:
+
+\vspace{0.1cm}
+\noindent
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|p{2.5cm}|p{3.1cm}|X|}
+\hline
+\rowcolor{primary}
+\textcolor{white}{\textbf{Capa}} & \textcolor{white}{\textbf{Tecnología}} & \textcolor{white}{\textbf{Función y Responsabilidad}} \\
+\hline
+\textbf{Framework Backend} & NestJS (Node.js 24 LTS) & Arquitectura modular TypeScript con inyección de dependencias \\
+\hline
+\textbf{Base de Datos} & PostgreSQL 16 + TypeORM & Motor ACID relacional, MVCC, migraciones y ORM tipado \\
+\hline
+\textbf{Seguridad y Auth} & NestJS Guards + JWT & Roles: Director, Docente, Asesor, Secretaría y Estudiante \\
+\hline
+\textbf{Validación Datos} & class-validator / DTOs & Pipes de validación estricta y tipado de payloads entrantes \\
+\hline
+\textbf{Documentación} & Swagger (@nestjs/swagger) & Especificación viva interactiva bajo estándar OpenAPI 3.0 \\
+\hline
+\textbf{Contenedores} & Docker \& Compose & Orquestación local reproducible de NestJS y PostgreSQL \\
+\hline
+\end{tabularx}
+
+\section{Conclusión del Documento}
+El proyecto \textbf{SIGAN-MERCED} responde a las directrices de la materia \textit{Desarrollo Web Backend}: arquitectura modular robusta en NestJS, seguridad en capas, persistencia transaccional en PostgreSQL 16 y modelado exacto de las operaciones pedagógicas de la \textbf{U.E. ``La Merced B''}. La solución garantiza escalabilidad, consistencia de datos y alta fiabilidad en producción.
+
+\end{document}
