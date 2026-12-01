@@ -1,0 +1,7 @@
+export enum RolUsuario {
+  DIRECTOR = 'DIRECTOR',
+  SECRETARIA = 'SECRETARIA',
+  DOCENTE = 'DOCENTE',
+  ASESOR = 'ASESOR',
+  ESTUDIANTE = 'ESTUDIANTE',
+}

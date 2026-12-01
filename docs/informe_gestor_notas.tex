@@ -47,10 +47,10 @@
 
 % Configuración de títulos compactos y equilibrados
 \titleformat{\section}{\color{primary}\bfseries\small}{\thesection.}{0.4em}{}[\titlerule]
-\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titlespacing*{\section}{0pt}{3.5pt}{2pt}
 
 \titleformat{\subsection}{\color{primaryDark}\bfseries\footnotesize}{\thesubsection.}{0.35em}{}
-\titlespacing*{\subsection}{0pt}{2.5pt}{1.5pt}
+\titlespacing*{\subsection}{0pt}{2pt}{1pt}
 
 % Listas compactas
 \setlist{noitemsep, topsep=1pt, parsep=0.5pt, partopsep=0pt, leftmargin=11pt}
@@ -58,7 +58,7 @@
 \begin{document}
 
 % =========================================================================
-% PÁGINA 1: CABECERA, DESCRIPCIÓN/DESTINATARIOS Y MÓDULOS 1 AL 3
+% PÁGINA 1: CABECERA, OBJETIVO DEFINIDO Y MÓDULOS FUNCIONALES / IA
 % =========================================================================
 \thispagestyle{plain}
 
@@ -88,42 +88,41 @@
 \cline{1-2}
 {\small\textbf{Materia:}} & {\small Desarrollo Web Backend} & \\
 \cline{1-2}
-{\small\textbf{Fecha:}} & {\small 29/09/2026} & \\
+{\small\textbf{Fecha:}} & {\small 24/11/2026} & \\
 \hline
 \end{tabularx}
 
-\vspace{0.2cm}
+\vspace{0.18cm}
 
 % --- BANNER IDENTIFICADOR DEL PROYECTO ---
 \begin{tcolorbox}[colback=primaryLight, colframe=primary, arc=1.5mm, boxrule=0.7pt, left=5pt, right=5pt, top=2.5pt, bottom=2.5pt]
     \centering
     {\normalsize\bfseries\textcolor{primary}{SISTEMA INTEGRAL DE GESTIÓN ACADÉMICA Y NOTAS (SIGAN-MERCED)}}\\[1pt]
-    {\footnotesize\textbf{Backend en NestJS para la Unidad Educativa ``La Merced B'' (RUE: 80730166 -- Secundaria)}}
+    {\footnotesize\textbf{Aplicación Web en React (26) + NestJS + TypeORM para la U.E. ``La Merced B'' (RUE: 80730166)}}
 \end{tcolorbox}
 
-\section{Descripción del Sistema y Destinatarios}
-\textbf{SIGAN-MERCED} es una API RESTful modular desarrollada en \textbf{NestJS} para digitalizar el cuaderno pedagógico, centralizar calificaciones y habilitar la consulta individual de notas en la \textbf{Unidad Educativa ``La Merced B''} (Nivel Secundario Humanístico, Turno Tarde, RUE: 80730166), bajo la evaluación ministerial sobre 100 pts: Saber (35), Hacer (35), Ser-Decidir (20) y Auto (10).
+\section{Objetivo Bien Definido, Ubicación, Interfaz Móvil y Menú}
+\textbf{Objetivo del Sistema:} Desarrollar una aplicación web integral para administrar el padrón estudiantil RUDE, calificaciones trimestrales, tutorías, reportes PDF y analítica con IA en la \textbf{U.E. ``La Merced B''} (Secundaria Humanística, Turno Tarde, 18 paralelos \texttt{1A--6C} y 14 materias Ley 070), ubicada en la \textbf{Calle 4, entre Av. Periférica y Av. Costanera, Zona Villa La Merced} (Macrodistrito Periférica, Distrito La Paz - 3; $16^\circ 27'59''\text{S}, 68^\circ 07'08''\text{O}$).
 
-\noindent\textbf{Destinatarios del Sistema:} Dirección (supervisión y cierres), secretaría (libretas RUDE), plantel docente (asentamiento de notas), asesores de curso (tutoría integral) y \textbf{estudiantes de secundaria} (consulta individual de su boletín con aislamiento seguro).
+\noindent\textbf{Menú y Adaptabilidad Móvil:} La interfaz en \textbf{React (26) + Vite} incorpora el escudo oficial del colegio, un \textbf{menú dinámico por rol} y diseño \textit{responsive} adaptable a \textbf{dispositivos móviles} y escritorio.
 
-\section{Estructura Modular del Proyecto Backend (Módulos 1 a 3)}
+\section{Módulos Funcionales, CRUD Lógico, Validaciones, PDF, Gráficos e IA}
 
-\subsection{Módulo 1: Configuración Institucional y Malla Curricular Secundaria}
+\subsection{Institución, Padrón RUDE y Plantel Docente (CRUD con Eliminación Lógica)}
 \begin{itemize}
-    \item \textbf{Propósito y Alcance:} Registro de datos del colegio (RUE: 80730166, Turno Tarde), gestión escolar activa, administración dinámica de la dirección en ejercicio y calibración de las 14 materias humanísticas.
-    \item \textbf{Datos y Endpoints:} Entidades \texttt{Institucion}, \texttt{GestionAcademica}, \texttt{Materia}; rutas \texttt{/api/v1/institucion} y \texttt{/api/v1/materias}.
+    \item \textbf{CRUD y Baja Lógica:} Gestión paramétrica de Dirección, docentes (1 a 2 asesores por paralelo) y estudiantes RUDE aplicando \textbf{eliminación lógica} (\texttt{deleted\_at} / \texttt{@DeleteDateColumn} en TypeORM) con opción de restauración para preservar el historial académico sin borrado físico.
+    \item \textbf{Validaciones de Entrada:} Validación reactiva en formularios React y \texttt{ValidationPipe} (\texttt{class-validator}) en NestJS para formato RUDE (\texttt{80730166*}), CI, teléfonos, correos y cotas numéricas.
 \end{itemize}
 
-\subsection{Módulo 2: Padrón Estudiantil y Distribución de Cursos (A, B, C)}
+\subsection{Cuaderno Pedagógico, Reportes en PDF y Gráficos Estadísticos}
 \begin{itemize}
-    \item \textbf{Propósito y Alcance:} Filiación mediante código único \textbf{RUDE} y distribución de estudiantes en los 18 paralelos instalados (1° a 6° de Secundaria, paralelos A, B y C); sin gestión de cobro de matrículas al ser colegio fiscal.
-    \item \textbf{Datos y Endpoints:} Entidades \texttt{Estudiante}, \texttt{CursoParalelo}; rutas \texttt{/api/v1/estudiantes} y \texttt{/api/v1/cursos/:id/alumnos}.
+    \item \textbf{Calificaciones y Cierres:} Matriz trimestral (\texttt{T1, T2, T3}) validada sobre 100 pts: Saber (35), Hacer (35), Ser-Decidir (20) y Auto (10), con bloqueo docente al cerrar trimestre y Portal Estudiantil Anti-IDOR.
+    \item \textbf{PDF y Analítica Visual:} Generación directa de \textbf{reportes en PDF} (Libreta Escolar Oficial con escudo y Centralizador) e inclusión de \textbf{gráficos estadísticos} interactivos (barras por grado 1°--6° y anillo porcentual de aprobados $\ge 51$, riesgo temprano 40--50 y reprobados).
 \end{itemize}
 
-\subsection{Módulo 3: Plantel Docente, Carga Horaria y Asesorías de Curso}
+\subsection{Agente Inteligente Pedagógico Integrado (MERCED-IA)}
 \begin{itemize}
-    \item \textbf{Propósito y Alcance:} Registro de profesores de secundaria, asignación de materias por curso y designación flexible de tutores de curso (soporte para 1 o hasta 2 docentes asesores por paralelo).
-    \item \textbf{Datos y Endpoints:} Entidades \texttt{Docente}, \texttt{AsignacionMateria}, \texttt{AsesoriaCurso}; rutas \texttt{/api/v1/docentes} y \texttt{/api/v1/asesorias}.
+    \item \textbf{Asistente Conversacional:} \textbf{Agente inteligente} integrado en la aplicación que analiza en tiempo real las planillas para detectar riesgo temprano (40--50 pts), diagnosticar paralelos y proyectar notas necesarias para aprobar, respetando estrictamente los permisos de cada rol.
 \end{itemize}
 
 \vfill
@@ -132,62 +131,57 @@
 \end{center}
 
 % =========================================================================
-% PÁGINA 2: MÓDULOS 4 AL 7, ARQUITECTURA/STACK Y CONCLUSIÓN
+% PÁGINA 2: SEGURIDAD AVANZADA, RECUPERACIÓN, LOGS, K8S/DOCKER Y DESPLIEGUE
 % =========================================================================
 \newpage
 
-\section{Estructura Modular del Proyecto Backend (Módulos 4 a 7)}
+\section{Seguridad de Usuarios, CAPTCHA, Bloqueo, Recuperación y Log de Acceso}
 
-\subsection{Módulo 4: Cuaderno Pedagógico Digital y Calificaciones Trimestrales}
+\subsection{Registro con Fortaleza de Contraseña, Encriptación y Permisos (RBAC)}
 \begin{itemize}
-    \item \textbf{Propósito y Alcance:} Asentamiento transaccional de notas (T1, T2, T3) con cotas \textit{CHECK} (35/35/20/10), cálculo de condición (Aprobado $\ge 51$ / Reprobado $< 51$) y bloqueo de edición por cierre trimestral de dirección.
-    \item \textbf{Datos y Endpoints:} Entidades \texttt{CalificacionTrimestral}, \texttt{CierreTrimestre}; rutas \texttt{/api/v1/notas/matriz} y \texttt{/api/v1/notas/cerrar}.
+    \item \textbf{Clasificación y Hash:} Al registrar un usuario se evalúa su contraseña en tiempo real como \textbf{débil, intermedio o fuerte} (exigiendo mínimo nivel intermedio/fuerte) y se almacena \textbf{encriptada} mediante hash irreversible \textbf{Bcrypt} (\textit{salt rounds}), nunca en texto plano.
+    \item \textbf{Roles y Permisos:} Control de acceso con JWT y Guards para 5 roles (\textit{Director, Secretaría, Docente, Asesor y Estudiante}), aislando el boletín estudiantil exclusivamente al identificador del token firmado.
 \end{itemize}
 
-\subsection{Módulo 5: Centralizador, Boletines Oficiales y Portal Estudiantil}
+\subsection{Verificación CAPTCHA y Bloqueo Temporal al 3er Intento Fallido}
 \begin{itemize}
-    \item \textbf{Propósito y Alcance:} Promedios anuales, alertas tempranas de riesgo (40--50 pts), emisión de libretas RUDE y \textbf{portal de consulta para estudiantes} (aislamiento estricto por JWT sin IDOR tras cierre oficial).
-    \item \textbf{Datos y Endpoints:} Entidades \texttt{PromedioConsolidado}, \texttt{BoletinTrimestral}; rutas \texttt{/api/v1/boletines/:rude} y \texttt{/api/v1/estudiante/mi-boletin}.
+    \item \textbf{Protección de Login:} Todo inicio de sesión exige resolver un reto visual \textbf{CAPTCHA} dinámico antes de procesar las credenciales institucionales o el acceso estudiantil RUDE.
+    \item \textbf{Límite de 3 Intentos:} El sistema contabiliza intentos fallidos consecutivos; al alcanzar \textbf{3 intentos erróneos}, bloquea temporalmente el acceso (\texttt{locked\_until}) con temporizador regresivo antes de volver a habilitar el ingreso.
 \end{itemize}
 
-\subsection{Módulo 6: Seguridad, Control de Acceso (RBAC) y Auditoría}
+\subsection{Gestión de Olvido de Contraseña y Registro de Log de Accesos}
 \begin{itemize}
-    \item \textbf{Propósito y Alcance:} Autenticación JWT con NestJS Guards; 5 roles diferenciados (\textit{Director}, \textit{Docente}, \textit{Asesor}, \textit{Secretaría}, \textit{Estudiante} vía RUDE/fecha); bitácora inmutable de auditoría.
-    \item \textbf{Datos y Endpoints:} Entidades \texttt{Usuario}, \texttt{Rol}, \texttt{BitacoraAuditoria}; rutas \texttt{/api/v1/auth/login} y \texttt{/api/v1/auditoria/logs}.
+    \item \textbf{¿Cómo recupera su contraseña?:} Si el usuario olvida su clave, solicita recuperación ingresando su correo o CI; el sistema emite un \textbf{código/token temporal OTP de un solo uso} con vigencia de 15 minutos a su correo institucional, valida el código y actualiza el hash Bcrypt tras verificar la fortaleza de la nueva clave.
+    \item \textbf{Log de Acceso (\texttt{access\_logs}):} Tabla dedicada que registra automáticamente cada \textbf{ingreso y salida} del sistema almacenando: \textit{usuario}, \textit{dirección IP}, \textit{evento} (\texttt{INGRESO} / \texttt{SALIDA}), \textit{navegador/dispositivo (browser)} y \textit{fecha y hora exacta}, complementada por la bitácora de auditoría académica.
 \end{itemize}
 
-\subsection{Módulo 7: Persistencia Relacional y Arquitectura Modular NestJS}
-\begin{itemize}
-    \item \textbf{Propósito y Alcance:} Módulos autocontenidos en TypeScript, persistencia en \textbf{PostgreSQL 16} mediante TypeORM, aislamiento MVCC (\textit{Read Committed}), índices compuestos y migraciones atómicas.
-    \item \textbf{Datos y Motor:} Tablas fuertemente tipadas con restricciones de motor, integridad referencial y triggers de auditoría.
-\end{itemize}
+\section{Arquitectura Full-Stack, Documentación API, Contenedores y Despliegue}
 
-\section{Arquitectura de Software y Stack Tecnológico}
-El backend implementa la arquitectura modular de \textbf{NestJS} estructurada en Controllers, Services y Repositorios:
-
-\vspace{0.1cm}
+\vspace{0.08cm}
 \noindent
 \renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\textwidth}{|p{2.5cm}|p{3.1cm}|X|}
+\begin{tabularx}{\textwidth}{|p{2.65cm}|p{3.15cm}|X|}
 \hline
 \rowcolor{primary}
-\textcolor{white}{\textbf{Capa}} & \textcolor{white}{\textbf{Tecnología}} & \textcolor{white}{\textbf{Función y Responsabilidad}} \\
+\textcolor{white}{\textbf{Componente}} & \textcolor{white}{\textbf{Tecnología}} & \textcolor{white}{\textbf{Implementación en SIGAN-MERCED}} \\
 \hline
-\textbf{Framework Backend} & NestJS (Node.js 24 LTS) & Arquitectura modular TypeScript con inyección de dependencias \\
+\textbf{Frontend Web/Móvil} & React (26) + Vite & SPA responsiva móvil/escritorio, menú, gráficos SVG, jsPDF y CAPTCHA \\
 \hline
-\textbf{Base de Datos} & PostgreSQL 16 + TypeORM & Motor ACID relacional, MVCC, migraciones y ORM tipado \\
+\textbf{Backend y ORM} & NestJS + TypeORM & API modular en Node.js 24 LTS sobre PostgreSQL 16 con \textit{Soft Delete} \\
 \hline
-\textbf{Seguridad y Auth} & NestJS Guards + JWT & Roles: Director, Docente, Asesor, Secretaría y Estudiante \\
+\textbf{Seguridad y Auth} & JWT + Bcrypt + OTP & Fortaleza de clave, bloqueo a 3 intentos, recuperación OTP y \texttt{LogAcceso} \\
 \hline
-\textbf{Validación Datos} & class-validator / DTOs & Pipes de validación estricta y tipado de payloads entrantes \\
+\textbf{Agente Inteligente} & Módulo MERCED-IA & Diagnóstico pedagógico automatizado y alertas tempranas por paralelo \\
 \hline
-\textbf{Documentación} & Swagger (@nestjs/swagger) & Especificación viva interactiva bajo estándar OpenAPI 3.0 \\
+\textbf{Documentación API} & Swagger / Scalar & Especificación interactiva OpenAPI 3.0 publicada en \texttt{/api/docs} \\
 \hline
-\textbf{Contenedores} & Docker \& Compose & Orquestación local reproducible de NestJS y PostgreSQL \\
+\textbf{Contenedores y K8s} & Docker \& Kubernetes & \texttt{Dockerfile}, \texttt{docker-compose.yml} y manifiestos K8s (\texttt{Deployment/Service/Ingress}) \\
+\hline
+\textbf{Repositorio y Nube} & GitHub + Hosting Free & Código en GitHub y despliegue web gratuito enviados al Inbox de Telegram \\
 \hline
 \end{tabularx}
 
-\section{Conclusión del Documento}
-El proyecto \textbf{SIGAN-MERCED} responde a las directrices de la materia \textit{Desarrollo Web Backend}: arquitectura modular robusta en NestJS, seguridad en capas, persistencia transaccional en PostgreSQL 16 y modelado exacto de las operaciones pedagógicas de la \textbf{U.E. ``La Merced B''}. La solución garantiza escalabilidad, consistencia de datos y alta fiabilidad en producción.
+\section{Conclusión}
+\textbf{SIGAN-MERCED} cumple integralmente los requerimientos académicos y técnicos de la materia: objetivo institucional definido para la \textbf{U.E. ``La Merced B''}, frontend adaptable en React con reportes PDF, gráficos estadísticos y agente inteligente, backend modular en NestJS + TypeORM con eliminación lógica, seguridad reforzada (CAPTCHA, Bcrypt, bloqueo al 3er intento, recuperación OTP y log de accesos) y despliegue listo sobre Docker, Kubernetes y la nube.
 
 \end{document}

@@ -56,6 +56,7 @@ export default function ParticleBackground() {
     }
 
     const drawLines = () => {
+      const isLight = document.documentElement.dataset.theme === 'light';
       const maxDist = 120;
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
@@ -63,11 +64,11 @@ export default function ParticleBackground() {
           const dy = particles[i].y - particles[j].y;
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * 0.15;
+            const alpha = (1 - dist / maxDist) * (isLight ? 0.08 : 0.15);
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(184, 35, 92, ${alpha})`;
+            ctx.strokeStyle = `rgba(168, 28, 87, ${alpha})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }
@@ -76,6 +77,8 @@ export default function ParticleBackground() {
     };
 
     const render = () => {
+      const isLight = document.documentElement.dataset.theme === 'light';
+      canvas.style.opacity = isLight ? '0.4' : '0.8';
       ctx.clearRect(0, 0, width, height);
       particles.forEach(p => {
         p.update();

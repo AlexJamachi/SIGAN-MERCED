@@ -1,391 +1,494 @@
-import React, { useState } from 'react';
-import { 
-  Table2, 
-  Search, 
-  Download, 
-  Save, 
-  FileSpreadsheet, 
-  GraduationCap, 
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Table2,
+  Search,
+  Download,
+  Save,
   FileText,
   AlertTriangle,
   CheckCircle,
-  HelpCircle,
-  TrendingUp,
-  UserCheck
+  Lock,
+  Unlock,
+  UserCheck,
+  ShieldCheck
 } from 'lucide-react';
+import {
+  getCursos,
+  getMaterias,
+  getDocentes,
+  getPlanillaCursoMateria,
+  actualizarNotaEnVivo,
+  guardarPlanillaCursoMateria
+} from '../services/storageService';
+import DocumentPreviewModal from '../components/common/DocumentPreviewModal';
+import PaginationControls from '../components/common/PaginationControls';
+import ConfirmModal from '../components/common/ConfirmModal';
 
 export default function CalificacionesMatrixView({
   activeTrimestre,
   setActiveTrimestre,
+  cierresTrimestre,
+  session,
+  onToggleCierre,
   onNavigateToBoletin,
+  onRefreshData,
   onShowToast
 }) {
-  const [selectedNivel, setSelectedNivel] = useState('secundaria'); // 'primaria' | 'secundaria'
-  const [selectedCurso, setSelectedCurso] = useState('3-sec');
-  const [selectedMateria, setSelectedMateria] = useState('mat');
+  const todosCursos = getCursos();
+  const todasMaterias = getMaterias();
+  const docentes = getDocentes();
+
+  // Restricción RBAC: DOCENTE y ASESOR (en su cuaderno docente) solo ven su carga asignada
+  const docenteActual = useMemo(() => {
+    if (session?.docenteId) {
+      return docentes.find(d => d.id === session.docenteId) || null;
+    }
+    return null;
+  }, [session, docentes]);
+
+  const cursosPermitidos = useMemo(() => {
+    if (session?.rol === 'DIRECTOR') return todosCursos;
+    if (docenteActual?.cursosAsignados?.length) {
+      return todosCursos.filter(c => docenteActual.cursosAsignados.includes(c.id));
+    }
+    return todosCursos;
+  }, [session, docenteActual, todosCursos]);
+
+  const materiasPermitidas = useMemo(() => {
+    if (session?.rol === 'DIRECTOR') return todasMaterias;
+    if (docenteActual?.materiasAsignadas?.length) {
+      return todasMaterias.filter(m => docenteActual.materiasAsignadas.includes(m.id));
+    }
+    return todasMaterias;
+  }, [session, docenteActual, todasMaterias]);
+
+  const [selectedCurso, setSelectedCurso] = useState('4A');
+  const [selectedMateria, setSelectedMateria] = useState('MAT-07');
   const [searchTerm, setSearchTerm] = useState('');
+  const [rows, setRows] = useState([]);
+  const [dirty, setDirty] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [previewData, setPreviewData] = useState(null);
+  const [confirmReopenOpen, setConfirmReopenOpen] = useState(false);
 
-  // Cursos disponibles según nivel
-  const cursosPrimaria = [
-    { id: '1-prim', label: '1° de Primaria A' },
-    { id: '2-prim', label: '2° de Primaria A' },
-    { id: '3-prim', label: '3° de Primaria A' },
-    { id: '4-prim', label: '4° de Primaria A' },
-    { id: '5-prim', label: '5° de Primaria A' },
-    { id: '6-prim', label: '6° de Primaria A' },
-  ];
+  // Sincronizar curso/materia válidos al cambiar de rol
+  useEffect(() => {
+    if (cursosPermitidos.length > 0 && !cursosPermitidos.some(c => c.id === selectedCurso)) {
+      const prefer4A = cursosPermitidos.find(c => c.id === '4A');
+      setSelectedCurso(prefer4A ? '4A' : cursosPermitidos[0].id);
+    }
+    if (materiasPermitidas.length > 0 && !materiasPermitidas.some(m => m.id === selectedMateria)) {
+      const preferMat = materiasPermitidas.find(m => m.id === 'MAT-07');
+      setSelectedMateria(preferMat ? 'MAT-07' : materiasPermitidas[0].id);
+    }
+  }, [cursosPermitidos, materiasPermitidas, selectedCurso, selectedMateria]);
 
-  const cursosSecundaria = [
-    { id: '1-sec', label: '1° de Secundaria A' },
-    { id: '2-sec', label: '2° de Secundaria A' },
-    { id: '3-sec', label: '3° de Secundaria A' },
-    { id: '4-sec', label: '4° de Secundaria A' },
-    { id: '5-sec', label: '5° de Secundaria A' },
-    { id: '6-sec', label: '6° de Secundaria A' },
-  ];
+  // Cargar planilla cuando cambia curso, materia o trimestre
+  useEffect(() => {
+    if (!selectedCurso || !selectedMateria) return;
+    setRows(getPlanillaCursoMateria(selectedCurso, selectedMateria, activeTrimestre));
+    setDirty(false);
+  }, [selectedCurso, selectedMateria, activeTrimestre]);
 
-  const materiasPrimaria = [
-    { id: 'mat-p', label: 'Matemática Primaria', area: 'Exactas' },
-    { id: 'len-p', label: 'Comunicación y Lenguajes', area: 'Humanidades' },
-    { id: 'cna-p', label: 'Ciencias Naturales', area: 'Vida y Territorio' },
-    { id: 'cso-p', label: 'Ciencias Sociales', area: 'Comunidad y Sociedad' },
-    { id: 'art-p', label: 'Artes Plásticas', area: 'Expresión' },
-    { id: 'mus-p', label: 'Educación Musical', area: 'Expresión' },
-    { id: 'edf-p', label: 'Educación Física y Deportes', area: 'Salud' },
-    { id: 'tec-p', label: 'Técnica Tecnológica', area: 'Tecnología' },
-  ];
+  const cierreActual = cierresTrimestre?.[activeTrimestre];
+  const isLocked = Boolean(cierreActual?.cerrado);
+  const canSeeBoletinBtn = session?.rol === 'DIRECTOR' || session?.rol === 'SECRETARIA';
 
-  const materiasSecundaria = [
-    { id: 'mat', label: 'Matemática y Cálculo', area: 'Exactas' },
-    { id: 'fis', label: 'Física Aplicada', area: 'Exactas' },
-    { id: 'qui', label: 'Química Orgánica', area: 'Exactas' },
-    { id: 'bio', label: 'Biología y Geografía', area: 'Vida y Territorio' },
-    { id: 'lit', label: 'Literatura y Lenguaje', area: 'Humanidades' },
-    { id: 'his', label: 'Ciencias Sociales e Historia', area: 'Comunidad' },
-    { id: 'fil', label: 'Filosofía y Psicología', area: 'Cosmovisiones' },
-    { id: 'ing', label: 'Lengua Extranjera (Inglés)', area: 'Humanidades' },
-    { id: 'rob', label: 'Robótica y Computación', area: 'Tecnología' },
-    { id: 'art', label: 'Artes Plásticas y Dibujo Técnico', area: 'Expresión' },
-    { id: 'mus', label: 'Educación Musical', area: 'Expresión' },
-    { id: 'edf', label: 'Educación Física', area: 'Salud' },
-  ];
-
-  const cursosActuales = selectedNivel === 'primaria' ? cursosPrimaria : cursosSecundaria;
-  const materiasActuales = selectedNivel === 'primaria' ? materiasPrimaria : materiasSecundaria;
-
-  // Dataset simulado reactivo para la planilla trimestral
-  const [estudiantes, setEstudiantes] = useState([
-    { id: 'EST-001', rude: '807300120261A', nombre: 'Alarcón Quispe Jhoel Carlos', saber: 32, hacer: 33, serDecidir: 19, auto: 9 },
-    { id: 'EST-002', rude: '807300120262B', nombre: 'Condori Mamani Erika Belén', saber: 35, hacer: 34, serDecidir: 20, auto: 10 },
-    { id: 'EST-003', rude: '807300120263C', nombre: 'Flores Choque Bryan Kevin', saber: 24, hacer: 26, serDecidir: 15, auto: 7 },
-    { id: 'EST-004', rude: '807300120264D', nombre: 'Gutierrez Tarqui Melany Ross', saber: 30, hacer: 31, serDecidir: 18, auto: 9 },
-    { id: 'EST-005', rude: '807300120265E', nombre: 'Huanca Apaza Rodrigo Gabriel', saber: 15, hacer: 18, serDecidir: 10, auto: 5 },
-    { id: 'EST-006', rude: '807300120266F', nombre: 'Jamachi Mendoza Adriana Paz', saber: 34, hacer: 35, serDecidir: 19, auto: 10 },
-    { id: 'EST-007', rude: '807300120267G', nombre: 'López Bautista Diego Andrés', saber: 28, hacer: 29, serDecidir: 17, auto: 8 },
-    { id: 'EST-008', rude: '807300120268H', nombre: 'Mamani Ticona Nayra Lucia', saber: 33, hacer: 32, serDecidir: 19, auto: 9 },
-    { id: 'EST-009', rude: '807300120269I', nombre: 'Quispe Ramos Cristian David', saber: 18, hacer: 20, serDecidir: 12, auto: 6 },
-    { id: 'EST-010', rude: '807300120260J', nombre: 'Villca Chura Camila Valeria', saber: 31, hacer: 33, serDecidir: 18, auto: 9 },
-  ]);
-
-  const handleGradeChange = (estId, dimension, value, maxVal) => {
-    const num = Math.max(0, Math.min(maxVal, Number(value) || 0));
-    setEstudiantes(prev => prev.map(est => {
-      if (est.id === estId) {
-        return { ...est, [dimension]: num };
-      }
-      return est;
-    }));
+  const handleGradeChange = (estudianteId, field, rawVal, maxVal) => {
+    if (isLocked) return;
+    const clamped = Math.max(0, Math.min(maxVal, Math.round(Number(rawVal) || 0)));
+    setRows((prev) =>
+      prev.map((r) => {
+        if (r.estudianteId !== estudianteId) return r;
+        const updated = { ...r, [field]: clamped };
+        updated.notaFinal = updated.saber + updated.hacer + updated.serDecidir + updated.auto;
+        actualizarNotaEnVivo(selectedCurso, selectedMateria, activeTrimestre, updated);
+        return updated;
+      })
+    );
+    setDirty(true);
+    if (onRefreshData) onRefreshData();
   };
 
-  const filteredEstudiantes = estudiantes.filter(est => 
-    est.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    est.rude.includes(searchTerm)
-  );
+  const handleSavePlanilla = () => {
+    const res = guardarPlanillaCursoMateria(selectedCurso, selectedMateria, activeTrimestre, rows, session);
+    if (!res.ok) {
+      onShowToast(res.error);
+      return;
+    }
+    setDirty(false);
+    if (onRefreshData) onRefreshData();
+    onShowToast(
+      res.cambiosCount > 0
+        ? `Cuaderno guardado (${res.cambiosCount} nota(s) actualizada(s) y auditada(s)).`
+        : 'Planilla verificada sin cambios pendientes.'
+    );
+  };
 
-  // Estadísticas de la planilla en vivo
-  const notasFinales = filteredEstudiantes.map(e => e.saber + e.hacer + e.serDecidir + e.auto);
-  const promedioPlanilla = notasFinales.length > 0 ? (notasFinales.reduce((a, b) => a + b, 0) / notasFinales.length).toFixed(1) : 0;
+  const filteredRows = rows.filter(
+    (r) =>
+      r.nombreCompleto.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.rude.includes(searchTerm)
+  );
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedRows = filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const notasFinales = filteredRows.map(r => r.notaFinal);
+  const promedioPlanilla = notasFinales.length > 0
+    ? (notasFinales.reduce((a, b) => a + b, 0) / notasFinales.length).toFixed(1)
+    : '0.0';
   const aprobadosCount = notasFinales.filter(n => n >= 51).length;
-  const reprobadosCount = notasFinales.filter(n => n < 51).length;
+  const riesgoCount = notasFinales.filter(n => n >= 40 && n <= 50).length;
+  const reprobadosTotal = notasFinales.filter(n => n < 51).length;
+
+  const materiaObj = todasMaterias.find(m => m.id === selectedMateria);
 
   const handleExportCSV = () => {
-    let csv = 'No,RUDE,Apellidos y Nombres,Saber (35),Hacer (35),Ser-Decidir (20),Auto (10),Nota Final,Estado\n';
-    filteredEstudiantes.forEach((est, idx) => {
-      const total = est.saber + est.hacer + est.serDecidir + est.auto;
-      const estado = total >= 51 ? 'APROBADO' : 'REPROBADO';
-      csv += `${idx + 1},${est.rude},"${est.nombre}",${est.saber},${est.hacer},${est.serDecidir},${est.auto},${total},${estado}\n`;
+    const headers = [
+      'N°', 'RUDE', 'Apellidos y Nombres', 'Curso', 'Trimestre',
+      'Saber (35)', 'Hacer (35)', 'Ser-Decidir (20)', 'Auto (10)', 'Nota Final', 'Condición'
+    ];
+    const tableRows = [];
+    let csv = headers.join(',') + '\n';
+    filteredRows.forEach((r, idx) => {
+      const cond = r.notaFinal >= 51 ? 'APROBADO' : r.notaFinal >= 40 ? 'REPROBADO (RIESGO 40-50)' : 'REPROBADO';
+      tableRows.push([
+        idx + 1, r.rude, r.nombreCompleto, selectedCurso, activeTrimestre,
+        r.saber, r.hacer, r.serDecidir, r.auto, r.notaFinal, cond
+      ]);
+      csv += `${idx + 1},${r.rude},"${r.nombreCompleto}",${selectedCurso},${activeTrimestre},${r.saber},${r.hacer},${r.serDecidir},${r.auto},${r.notaFinal},${cond}\n`;
     });
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Planilla_${selectedNivel}_${selectedCurso}_${selectedMateria}_${activeTrimestre}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-    onShowToast('Planilla trimestral descargada en CSV exitosamente.');
+    const filename = `Cuaderno_MercedB_${selectedCurso}_${materiaObj?.codigo || selectedMateria}_${activeTrimestre}.csv`;
+    setPreviewData({
+      mode: 'csv',
+      title: `Vista Previa — Planilla ${selectedCurso} (${materiaObj?.codigo || selectedMateria} • ${activeTrimestre})`,
+      filename,
+      headers,
+      rows: tableRows,
+      csvText: csv,
+      onDownload: () => {
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+    });
   };
 
   return (
-    <section id="matriz" className="showcase-section">
+    <section id="matriz" className="showcase-section animate-fade-in">
       {/* Encabezado */}
       <div className="showcase-section-header">
         <div>
-          <h2><Table2 size={26} color="var(--wine-400)" /> Matriz de Calificaciones Trimestrales</h2>
+          <h2><Table2 size={26} color="var(--wine-400)" /> Cuaderno Pedagógico Digital — Calificaciones Trimestrales</h2>
           <p>
-            Planilla centralizadora con cálculo reactivo inmediato sobre 100 puntos (Saber 35, Hacer 35, Ser-Decidir 20, Auto 10).
-            Puedes editar las notas en tiempo real y ver cómo se actualizan los promedios.
+            Registro ministerial sobre <strong>100 puntos</strong>: Saber (<code>0–35</code>), Hacer (<code>0–35</code>),
+            Ser-Decidir (<code>0–20</code>) y Autoevaluación (<code>0–10</code>). Aprobación desde <strong>51 pts</strong>.
           </p>
         </div>
 
         <div className="showcase-row">
-          <button className="btn-stealth btn-outline btn-sm" onClick={handleExportCSV}>
+          {session?.rol !== 'DIRECTOR' && (
+            <span className="stealth-badge badge-wine">
+              <ShieldCheck size={12} /> SOLO CARGA HORARIA ASIGNADA
+            </span>
+          )}
+          <button type="button" className="btn-stealth btn-outline btn-sm" onClick={handleExportCSV}>
             <Download size={14} /> Exportar CSV
           </button>
-          <button className="btn-stealth btn-primary btn-sm" onClick={() => onShowToast('Cambios guardados en memoria local.')}>
-            <Save size={14} /> Guardar Calificaciones
+          <button
+            type="button"
+            disabled={isLocked}
+            className={`btn-stealth btn-sm ${dirty ? 'btn-teal' : 'btn-primary'}`}
+            style={{ opacity: isLocked ? 0.55 : 1, cursor: isLocked ? 'not-allowed' : 'pointer' }}
+            onClick={handleSavePlanilla}
+          >
+            <Save size={14} /> {dirty ? 'Guardar Cambios (*)' : 'Guardar Calificaciones'}
           </button>
         </div>
       </div>
 
-      {/* Barra de Filtros en Cascada (Cyber-Neobrutal) */}
-      <div className="card-stealth" style={{ padding: '16px 20px', gap: '16px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-          
-          {/* Selector Nivel: Primaria vs Secundaria */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>NIVEL:</span>
-            <div style={{ display: 'flex', background: 'var(--bg-nested)', border: '1.5px solid var(--wine-800)', borderRadius: '6px', padding: '2px' }}>
-              <button
-                className={`btn-stealth btn-sm ${selectedNivel === 'primaria' ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ padding: '4px 12px' }}
-                onClick={() => {
-                  setSelectedNivel('primaria');
-                  setSelectedCurso('1-prim');
-                  setSelectedMateria('mat-p');
-                }}
-              >
-                PRIMARIA (1°-6°)
-              </button>
-              <button
-                className={`btn-stealth btn-sm ${selectedNivel === 'secundaria' ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ padding: '4px 12px' }}
-                onClick={() => {
-                  setSelectedNivel('secundaria');
-                  setSelectedCurso('3-sec');
-                  setSelectedMateria('mat');
-                }}
-              >
-                SECUNDARIA (1°-6°)
-              </button>
+      {/* Banner de Cierre Trimestral */}
+      {isLocked && (
+        <div className="lock-banner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Lock size={18} color="var(--amber-400)" />
+            <div style={{ fontSize: '0.85rem' }}>
+              <strong style={{ color: 'var(--amber-400)' }}>
+                {cierreActual.nombre} ({activeTrimestre}) CERRADO Y PUBLICADO POR DIRECCIÓN:
+              </strong>{' '}
+              <span style={{ color: 'var(--text-body)' }}>
+                La edición docente está bloqueada y las notas ya son visibles en el Portal Estudiantil.
+                (Puedes cambiar a <strong>T2</strong> o <strong>T3</strong> para editar calificaciones abiertas).
+              </span>
             </div>
           </div>
 
-          {/* Selector Curso */}
+          {session?.rol === 'DIRECTOR' && (
+            <button
+              type="button"
+              className="btn-stealth btn-outline btn-sm"
+              onClick={() => setConfirmReopenOpen(true)}
+            >
+              <Unlock size={13} /> Reabrir {activeTrimestre} (Solo Director)
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Barra de Filtros */}
+      <div className="card-stealth" style={{ padding: '16px 20px', gap: '14px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
+          {/* Selector Paralelo Secundaria */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>CURSO:</span>
+            <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>PARALELO:</span>
             <select
               className="stealth-select"
-              style={{ width: 'auto', minWidth: '190px' }}
+              style={{ width: 'auto', minWidth: '205px' }}
               value={selectedCurso}
               onChange={(e) => setSelectedCurso(e.target.value)}
             >
-              {cursosActuales.map(c => (
-                <option key={c.id} value={c.id}>{c.label}</option>
+              {cursosPermitidos.map((c) => (
+                <option key={c.id} value={c.id}>{c.nombre}</option>
               ))}
             </select>
           </div>
 
-          {/* Selector Materia */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>MATERIA:</span>
+          {/* Selector Asignatura Humanística */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '260px' }}>
+            <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>ASIGNATURA:</span>
             <select
               className="stealth-select"
-              style={{ width: 'auto', minWidth: '220px' }}
               value={selectedMateria}
               onChange={(e) => setSelectedMateria(e.target.value)}
             >
-              {materiasActuales.map(m => (
-                <option key={m.id} value={m.id}>{m.label} ({m.area})</option>
+              {materiasPermitidas.map((m) => (
+                <option key={m.id} value={m.id}>{m.codigo} — {m.nombre}</option>
               ))}
             </select>
           </div>
 
-          {/* Trimestre Activo */}
+          {/* Selector Trimestral */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--wine-300)' }}>PERIODO:</span>
+            <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--wine-300)' }}>TRIMESTRE:</span>
             <div className="nav-trimester-toggle">
-              {['T1', 'T2', 'T3'].map(t => (
+              {['T1', 'T2', 'T3'].map((t) => (
                 <button
+                  type="button"
                   key={t}
                   className={`nav-trimester-btn ${activeTrimestre === t ? 'is-active' : ''}`}
                   onClick={() => setActiveTrimestre(t)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                 >
+                  {cierresTrimestre?.[t]?.cerrado && <Lock size={10} />}
                   {t}
                 </button>
               ))}
             </div>
           </div>
-
         </div>
 
-        {/* Buscador de Estudiante */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', paddingTop: '10px', borderTop: '1px solid var(--wine-900)' }}>
-          <div style={{ position: 'relative', flex: 1, maxWidth: '420px' }}>
+        {/* Buscador y KPIs de Aula */}
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px', paddingTop: '10px', borderTop: '1px solid var(--wine-900)' }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: '240px', maxWidth: '400px' }}>
             <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
               type="text"
               className="stealth-input"
               style={{ paddingLeft: '38px' }}
-              placeholder="Filtrar por apellidos, nombres o RUDE..."
+              placeholder="Filtrar alumno por apellidos, nombres o RUDE..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
             />
           </div>
 
-          {/* Resumen KPI de la Planilla */}
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '14px', alignItems: 'center' }}>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
             <span className="stealth-badge badge-teal">
-              <UserCheck size={12} /> {aprobadosCount} Aprobados
+              <UserCheck size={12} /> {aprobadosCount} Aprobados (&ge;51)
             </span>
-            {reprobadosCount > 0 && (
+            {riesgoCount > 0 && (
+              <span className="stealth-badge badge-amber">
+                <AlertTriangle size={12} /> {riesgoCount} Riesgo (40–50)
+              </span>
+            )}
+            {reprobadosTotal > 0 && (
               <span className="stealth-badge badge-rose">
-                <AlertTriangle size={12} /> {reprobadosCount} en Riesgo
+                {reprobadosTotal} Reprobados (&lt;51)
               </span>
             )}
             <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-              Promedio Aula: <strong style={{ color: 'var(--wine-200)', fontFamily: 'var(--font-mono)' }}>{promedioPlanilla} pts</strong>
+              Promedio Curso: <strong style={{ color: 'var(--wine-200)', fontFamily: 'var(--font-mono)' }}>{promedioPlanilla} pts</strong>
             </span>
           </div>
         </div>
       </div>
 
-      {/* Tabla Matricial de Calificaciones */}
+      {/* Tabla Matricial */}
       <div className="table-responsive">
         <table className="stealth-table">
           <thead>
             <tr>
-              <th style={{ width: '40px' }}>N°</th>
+              <th style={{ width: '42px' }}>N°</th>
               <th>CÓDIGO RUDE</th>
-              <th>APELLIDOS Y NOMBRES</th>
-              <th style={{ textAlign: 'center', width: '90px' }}>
+              <th>ESTUDIANTE ({selectedCurso})</th>
+              <th style={{ textAlign: 'center', width: '92px' }}>
                 SABER<br />
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>MÁX 35</span>
+                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>0 A 35</span>
               </th>
-              <th style={{ textAlign: 'center', width: '90px' }}>
+              <th style={{ textAlign: 'center', width: '92px' }}>
                 HACER<br />
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>MÁX 35</span>
+                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>0 A 35</span>
               </th>
               <th style={{ textAlign: 'center', width: '100px' }}>
                 SER-DECIDIR<br />
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>MÁX 20</span>
+                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>0 A 20</span>
               </th>
-              <th style={{ textAlign: 'center', width: '90px' }}>
-                AUTO-EVAL<br />
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>MÁX 10</span>
+              <th style={{ textAlign: 'center', width: '92px' }}>
+                AUTOEVAL.<br />
+                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)' }}>0 A 10</span>
               </th>
-              <th style={{ textAlign: 'center', width: '100px' }}>
+              <th style={{ textAlign: 'center', width: '96px' }}>
                 NOTA {activeTrimestre}<br />
-                <span style={{ fontSize: '0.68rem', color: 'var(--wine-400)' }}>100 PTS</span>
+                <span style={{ fontSize: '0.66rem', color: 'var(--wine-400)' }}>100 PTS</span>
               </th>
-              <th style={{ textAlign: 'center', width: '120px' }}>ESTADO</th>
-              <th style={{ textAlign: 'center', width: '110px' }}>ACCIONES</th>
+              <th style={{ textAlign: 'center', width: '150px' }}>CONDICIÓN</th>
+              {canSeeBoletinBtn && <th style={{ textAlign: 'center', width: '100px' }}>LIBRETA</th>}
             </tr>
           </thead>
           <tbody>
-            {filteredEstudiantes.map((est, idx) => {
-              const notaFinal = est.saber + est.hacer + est.serDecidir + est.auto;
+            {paginatedRows.map((est, idx) => {
+              const notaFinal = est.notaFinal;
               const isApproved = notaFinal >= 51;
-              const isRisk = notaFinal >= 40 && notaFinal < 51;
+              const isRisk = notaFinal >= 40 && notaFinal <= 50;
 
               return (
-                <tr key={est.id} className={!isApproved ? 'is-failing' : ''}>
-                  <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>{idx + 1}</td>
+                <tr key={est.estudianteId} className={!isApproved ? 'is-failing' : ''}>
+                  <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+                    {(safePage - 1) * pageSize + idx + 1}
+                  </td>
                   <td style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--wine-300)' }}>{est.rude}</td>
-                  <td style={{ fontWeight: 600, color: 'var(--text-heading)' }}>{est.nombre}</td>
-                  
-                  {/* Inputs Editables */}
+                  <td style={{ fontWeight: 600, color: 'var(--text-heading)' }}>{est.nombreCompleto}</td>
+
                   <td style={{ textAlign: 'center' }}>
                     <input
                       type="number"
                       className="grade-input"
+                      disabled={isLocked}
                       min="0"
                       max="35"
                       value={est.saber}
-                      onChange={(e) => handleGradeChange(est.id, 'saber', e.target.value, 35)}
+                      onChange={(e) => handleGradeChange(est.estudianteId, 'saber', e.target.value, 35)}
                     />
                   </td>
                   <td style={{ textAlign: 'center' }}>
                     <input
                       type="number"
                       className="grade-input"
+                      disabled={isLocked}
                       min="0"
                       max="35"
                       value={est.hacer}
-                      onChange={(e) => handleGradeChange(est.id, 'hacer', e.target.value, 35)}
+                      onChange={(e) => handleGradeChange(est.estudianteId, 'hacer', e.target.value, 35)}
                     />
                   </td>
                   <td style={{ textAlign: 'center' }}>
                     <input
                       type="number"
                       className="grade-input"
+                      disabled={isLocked}
                       min="0"
                       max="20"
                       value={est.serDecidir}
-                      onChange={(e) => handleGradeChange(est.id, 'serDecidir', e.target.value, 20)}
+                      onChange={(e) => handleGradeChange(est.estudianteId, 'serDecidir', e.target.value, 20)}
                     />
                   </td>
                   <td style={{ textAlign: 'center' }}>
                     <input
                       type="number"
                       className="grade-input"
+                      disabled={isLocked}
                       min="0"
                       max="10"
                       value={est.auto}
-                      onChange={(e) => handleGradeChange(est.id, 'auto', e.target.value, 10)}
+                      onChange={(e) => handleGradeChange(est.estudianteId, 'auto', e.target.value, 10)}
                     />
                   </td>
 
-                  {/* Nota Final Calculada */}
                   <td style={{ textAlign: 'center' }}>
                     <span className={`grade-pill ${isApproved ? 'approved' : isRisk ? 'risk' : 'failed'}`}>
                       {notaFinal}
                     </span>
                   </td>
 
-                  {/* Estado */}
                   <td style={{ textAlign: 'center' }}>
                     {isApproved ? (
-                      <span className="stealth-badge badge-teal" style={{ fontSize: '0.68rem' }}>
+                      <span className="stealth-badge badge-teal" style={{ fontSize: '0.66rem' }}>
                         <CheckCircle size={11} /> APROBADO
                       </span>
+                    ) : isRisk ? (
+                      <span className="stealth-badge badge-amber" style={{ fontSize: '0.66rem' }}>
+                        <AlertTriangle size={11} /> RIESGO (40–50)
+                      </span>
                     ) : (
-                      <span className="stealth-badge badge-rose" style={{ fontSize: '0.68rem' }}>
+                      <span className="stealth-badge badge-rose" style={{ fontSize: '0.66rem' }}>
                         <AlertTriangle size={11} /> REPROBADO
                       </span>
                     )}
                   </td>
 
-                  {/* Acciones */}
-                  <td style={{ textAlign: 'center' }}>
-                    <button
-                      className="btn-stealth btn-ghost btn-sm"
-                      style={{ padding: '4px 8px', fontSize: '0.72rem' }}
-                      onClick={() => {
-                        onNavigateToBoletin(est.id);
-                        onShowToast(`Generando libreta oficial para: ${est.nombre}`);
-                      }}
-                      title="Ver Boletín Oficial de Notas del Alumno"
-                    >
-                      <FileText size={13} /> Boletín
-                    </button>
-                  </td>
+                  {canSeeBoletinBtn && (
+                    <td style={{ textAlign: 'center' }}>
+                      <button
+                        type="button"
+                        className="btn-stealth btn-ghost btn-sm"
+                        style={{ padding: '4px 8px', fontSize: '0.72rem' }}
+                        onClick={() => onNavigateToBoletin(est.estudianteId)}
+                      >
+                        <FileText size={13} /> Ver
+                      </button>
+                    </td>
+                  )}
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
+
+      <PaginationControls
+        totalItems={filteredRows.length}
+        currentPage={safePage}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        onPageSizeChange={setPageSize}
+        itemLabel="estudiantes"
+      />
+
+      <DocumentPreviewModal
+        previewData={previewData}
+        onClose={() => setPreviewData(null)}
+        onShowToast={onShowToast}
+      />
+
+      <ConfirmModal
+        isOpen={confirmReopenOpen}
+        onClose={() => setConfirmReopenOpen(false)}
+        variant="warning"
+        title={`Reabrir Trimestre ${activeTrimestre}`}
+        message={`¿Autorizar la reapertura excepcional del periodo ${activeTrimestre}?`}
+        detail="Los docentes asignados podrán volver a modificar calificaciones de este trimestre y dejará de estar cerrado."
+        confirmLabel={`Sí, Reabrir ${activeTrimestre}`}
+        onConfirm={() => onToggleCierre(activeTrimestre, false)}
+      />
     </section>
   );
 }

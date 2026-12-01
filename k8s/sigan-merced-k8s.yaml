@@ -1,0 +1,191 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sigan-merced
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sigan-merced-secrets
+  namespace: sigan-merced
+type: Opaque
+stringData:
+  DB_USERNAME: sigan_admin
+  DB_PASSWORD: sigan_secret_2026_strong
+  DB_NAME: sigan_merced_db
+  JWT_SECRET: sigan_merced_jwt_umsa_2026
+  GEMINI_MODEL: gemini-flash-lite-latest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sigan-postgres
+  namespace: sigan-merced
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sigan-postgres
+  template:
+    metadata:
+      labels:
+        app: sigan-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: sigan-merced-secrets
+                  key: DB_USERNAME
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sigan-merced-secrets
+                  key: DB_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: sigan-merced-secrets
+                  key: DB_NAME
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sigan-postgres-svc
+  namespace: sigan-merced
+spec:
+  selector:
+    app: sigan-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sigan-backend
+  namespace: sigan-merced
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sigan-backend
+  template:
+    metadata:
+      labels:
+        app: sigan-backend
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - until pg_isready -h sigan-postgres-svc -p 5432 -U sigan_admin; do sleep 2; done
+      containers:
+        - name: nestjs-api
+          image: alexjamachi/sigan-merced-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: sigan-merced-secrets
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "3000"
+            - name: API_PREFIX
+              value: "api/v1"
+            - name: DB_HOST
+              value: sigan-postgres-svc
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_SYNCHRONIZE
+              value: "true"
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sigan-backend-svc
+  namespace: sigan-merced
+spec:
+  selector:
+    app: sigan-backend
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sigan-frontend
+  namespace: sigan-merced
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sigan-frontend
+  template:
+    metadata:
+      labels:
+        app: sigan-frontend
+    spec:
+      containers:
+        - name: react-spa
+          image: alexjamachi/sigan-merced-frontend:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: API_UPSTREAM
+              value: "sigan-backend-svc:3000"
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sigan-frontend-svc
+  namespace: sigan-merced
+spec:
+  type: LoadBalancer
+  selector:
+    app: sigan-frontend
+  ports:
+    - port: 8081
+      targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sigan-merced-ingress
+  namespace: sigan-merced
+spec:
+  rules:
+    - host: sigan-merced.edu.bo
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: sigan-backend-svc
+                port:
+                  number: 3000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sigan-frontend-svc
+                port:
+                  number: 80

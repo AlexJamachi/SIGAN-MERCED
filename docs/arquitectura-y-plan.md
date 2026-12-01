@@ -1,95 +1,51 @@
-# Arquitectura y Plan de Implementación — SIGAN-MERCED
+# Arquitectura y Plan de Implementación Completo — SIGAN-MERCED
 
-Especificación técnica completa del backend (**NestJS + PostgreSQL 16 + TypeORM**) y adaptación del frontend (**React 18 + Vite**) para la **Unidad Educativa "La Merced B"** (RUE: `80730166`, Turno Tarde, Secundaria Humanística).
-
----
-
-## 1. Módulos Autocontenidos de NestJS (`backend/src/modules/`)
-
-1. **`institucion` (`InstitucionModule`)**
-   * **Propósito:** Configuración única de la U.E. La Merced B (`RUE: 80730166`, Turno Tarde), gestión escolar activa, cambio dinámico de la autoridad/director en ejercicio (ej. Lic. Nelson Boris Monzón) y malla de las 14 asignaturas humanísticas de secundaria.
-   * **Entidades:** `Institucion`, `GestionAcademica`, `AreaCurricular`, `Materia`.
-   * **Endpoints base:** `GET/PUT /api/v1/institucion`, `GET/POST/PUT /api/v1/materias`, `GET/POST /api/v1/gestiones`.
-
-2. **`estudiantes` (`EstudiantesModule`)**
-   * **Propósito:** Padrón estudiantil con código único **RUDE** y asignación a los **18 cursos/paralelos** (1° a 6° de Secundaria, paralelos `A`, `B`, `C`). Sin gestión de pagos ni matrículas económicas.
-   * **Entidades:** `Estudiante`, `CursoParalelo`, `InscripcionCurso`.
-   * **Endpoints base:** `GET/POST/PUT /api/v1/estudiantes`, `GET /api/v1/cursos`, `GET /api/v1/cursos/:id/alumnos`.
-
-3. **`docentes` (`DocentesModule`)**
-   * **Propósito:** Gestión del plantel docente, asignación de materias por paralelo, carga horaria y administración flexible de **1 o hasta 2 asesores por paralelo**.
-   * **Entidades:** `Docente`, `AsignacionMateria`, `AsesoriaCurso`.
-   * **Endpoints base:** `GET/POST/PUT /api/v1/docentes`, `POST /api/v1/asignaciones`, `GET/POST/DELETE /api/v1/asesorias`.
-
-4. **`notas` (`NotasModule`)**
-   * **Propósito:** Cuaderno pedagógico digital y registro matricial de calificaciones trimestrales (`T1`, `T2`, `T3`).
-   * **Entidades:** `PeriodoTrimestre`, `CalificacionTrimestral`, `CierreTrimestre`.
-   * **Reglas críticas:**
-     * DTOs con `class-validator`: `saber` (`0..35`), `hacer` (`0..35`), `serDecidir` (`0..20`), `autoevaluacion` (`0..10`).
-     * `CHECK constraints` equivalentes a nivel de motor PostgreSQL 16.
-     * Cálculo de nota final (`0..100`) y estado (`APROBADO >= 51`, `REPROBADO < 51`).
-     * Bloqueo de escritura si `CierreTrimestre.cerrado === true` (solo `DIRECTOR` puede cerrar/reabrir).
-   * **Endpoints base:** `GET/POST /api/v1/notas/matriz`, `PUT /api/v1/notas/:id`, `POST /api/v1/notas/cerrar`.
-
-5. **`reportes` (`ReportesModule`)**
-   * **Propósito:** Centralizador por curso, cálculo de promedios anuales, alertas tempranas de riesgo (`40..50` pts), Cuadro de Honor (usando Window Functions `DENSE_RANK() OVER (PARTITION BY curso_id ORDER BY promedio DESC)`), Libreta Escolar Oficial y **Portal Estudiantil**.
-   * **Entidades / Vistas:** `PromedioConsolidado`, `BoletinTrimestral`.
-   * **Endpoints base:**
-     * `GET /api/v1/boletines/:rude` (`DIRECTOR`, `SECRETARIA`, `ASESOR` del curso correspondiente).
-     * `GET /api/v1/reportes/cuadro-honor` (`DIRECTOR`, `SECRETARIA`, `ASESOR`).
-     * `GET /api/v1/reportes/riesgo-academico` (`DIRECTOR`, `ASESOR`).
-     * `GET /api/v1/estudiante/mi-boletin` (`ESTUDIANTE` — **solo lectura de trimestres cerrados, ID tomado exclusivamente del JWT**).
-
-6. **`auth` y `auditoria` (`AuthModule`, `AuditoriaModule`)**
-   * **Propósito:** Autenticación JWT + Bcrypt, control de acceso con `JwtAuthGuard` y `RolesGuard`, decoradores `@Roles(...)` y `@CurrentUser()`, e interceptor global para registrar cada creación/modificación de calificaciones en `BitacoraAuditoria` (usuario, rol, fecha, IP tipo `INET`, valor anterior y valor nuevo en `JSONB`).
-   * **Entidades:** `Usuario`, `BitacoraAuditoria`.
-   * **Endpoints base:** `POST /api/v1/auth/login`, `POST /api/v1/auth/login-estudiante` (RUDE + fecha de nacimiento), `POST /api/v1/auth/refresh`, `GET /api/v1/auditoria/logs`.
-
-7. **`database` (`DatabaseModule`)**
-   * **Propósito:** Configuración de TypeORM sobre **PostgreSQL 16**, migraciones atómicas transaccionales, seed inicial con los datos reales de la U.E. La Merced B (RUE `80730166`, 18 cursos `1A..6C`, 14 materias humanísticas de la Ley 070 y usuario Director inicial), índices compuestos `(estudiante_id, materia_id, trimestre_id)` y triggers de auditoría.
+Especificación integral de **SIGAN-MERCED** (*Sistema Integral de Gestión Académica y Notas*) para la **Unidad Educativa "La Merced B"** (`RUE/SIE: 80730166`, Código Edificio Escolar: `80730052`, Turno Tarde, Secundaria Humanística Regular — 18 paralelos `1A..6C` y 14 asignaturas Ley 070), ubicada en **Calle 4, entre Av. Periférica y Av. Costanera, Zona Villa La Merced** (Macrodistrito Periférica, Dirección Distrital La Paz - 3; coordenadas GPS `-16.46632, -68.11900`).
 
 ---
 
-## 2. Malla Curricular Humanística de Secundaria (Ley 070 — 14 Asignaturas Base)
+## 1. Objetivo Definido del Sistema
 
-Para el *seed* inicial de la U.E. La Merced B:
-1. Comunicación y Lenguajes (Lengua Castellana y Originaria)
-2. Lengua Extranjera (Inglés)
-3. Ciencias Sociales
-4. Educación Física y Deportes
-5. Educación Musical
-6. Artes Plásticas y Visuales
-7. Matemática
-8. Técnica Tecnológica General
-9. Ciencias Naturales: Biología - Geografía
-10. Ciencias Naturales: Física
-11. Ciencias Naturales: Química
-12. Cosmovisiones, Filosofía y Psicología
-13. Valores, Espiritualidad y Religiones
-14. Orientación / Taller de Apoyo Humanístico *(o ajustar según plan exacto de 1°–6° de la unidad educativa)*
+Desarrollar una aplicación web integral y adaptable a dispositivos móviles para administrar el padrón estudiantil RUDE, el cuaderno pedagógico trimestral (`T1, T2, T3`), el seguimiento transversal de asesores de curso, la generación de reportes PDF, gráficos estadísticos y asistencia mediante un agente inteligente en la **Unidad Educativa "La Merced B"**.
 
 ---
 
-## 3. Hoja de Ruta Recomendada en la Otra PC
+## 2. Cumplimiento de Requerimientos Técnicos y de Seguridad
 
-### Fase 1: Infraestructura y Esqueleto Backend
-1. Levantar PostgreSQL 16 con `cd backend && docker compose up -d`.
-2. Inicializar NestJS dentro de `backend/` con `@nestjs/cli` (TypeScript, Node.js 24 LTS).
-3. Instalar dependencias: `@nestjs/typeorm typeorm pg @nestjs/config @nestjs/jwt @nestjs/passport passport passport-jwt bcrypt class-validator class-transformer @nestjs/swagger`.
-4. Configurar `ValidationPipe` global, Swagger en `/api/docs`, CORS y conexión a PostgreSQL 16.
+1. **Stack Oficial:**
+   - **Frontend:** **React (26) + Vite** con diseño responsivo móvil/escritorio (*Cyber-Neobrutal Wine Edition*) y escudo institucional oficial (`/logo-merced.jpg`).
+   - **Backend & Persistencia:** **NestJS** (Node.js 24 LTS) + **TypeORM** + **PostgreSQL 16**.
+2. **Menú y Adaptabilidad Móvil:**
+   - Barra de navegación dinámica según rol RBAC con menú desplegable táctil para smartphones y tablets.
+3. **CRUDs con Eliminación Lógica (`Soft Delete`):**
+   - Entidades TypeORM con `@DeleteDateColumn()` (`deleted_at`) e interfaz con filtro de **Activos / Bajas Lógicas** y botón de **Restauración** tanto en Padrón Estudiantil RUDE como en Plantel Docente y Usuarios.
+4. **Validaciones en Campos de Entrada:**
+   - Validación en tiempo real en formularios React (formato RUDE `80730166*`, CI, nombres alfabéticos, teléfonos bolivianos, correos y cotas de notas `35/35/20/10`) + `ValidationPipe` (`class-validator`) en NestJS + `CHECK constraints` en PostgreSQL 16.
+5. **Reportes en PDF y Gráficos Estadísticos:**
+   - Descarga directa de archivos `.pdf` reales con `jsPDF` + `jspdf-autotable` (Libreta Escolar Oficial con escudo del colegio y Reporte Centralizador Estadístico).
+   - Gráficos estadísticos interactivos en SVG: gráfico de barras de promedios por grado (`1° a 6° de Secundaria`), gráfico de anillo proporcional de condición escolar (`Aprobados`, `Riesgo 40–50`, `Reprobados`) y evolución trimestral (`T1 -> T2 -> T3`).
+6. **Seguridad Avanzada de Autenticación y Sesiones:**
+   - **Fortaleza y Encriptación de Contraseñas:** Evaluación en tiempo real como **Débil**, **Intermedio** o **Fuerte** al registrar usuarios y almacenamiento encriptado con **Bcrypt** (`10 salt rounds`).
+   - **CAPTCHA Visual:** Verificación obligatoria en `<canvas>` antes de procesar el inicio de sesión.
+   - **Bloqueo al 3er Intento Fallido:** Al fallar 3 veces consecutivas, la cuenta/aplicación se bloquea temporalmente (`locked_until`) mostrando cuenta regresiva antes de permitir un nuevo intento.
+   - **Recuperación de Contraseña Olvidada:** Flujo de solicitud por correo/CI que emite un **código OTP temporal de 6 dígitos** (expiración 15 minutos) al correo institucional, valida el OTP y regenera el hash Bcrypt.
+   - **Log de Acceso (`LogAcceso`):** Registro automático de cada **ingreso y salida** con `usuario`, `ip`, `evento` (`INGRESO` / `SALIDA` / `INTENTO_FALLIDO` / `BLOQUEO_TEMPORAL`), `browser` (`User-Agent`) y `fechaHora`.
+7. **Agente Inteligente (`MERCED-IA`):**
+   - Asistente conversacional pedagógico integrado que analiza en vivo las calificaciones, detecta estudiantes en alerta temprana (`40–50 pts`), diagnostica cualquiera de los 18 paralelos y calcula proyecciones de aprobación respetando el aislamiento Anti-IDOR.
+8. **Documentación API, Contenedores, Kubernetes y Despliegue:**
+   - **API Docs:** **Swagger / Scalar** expuesto en `/api/docs`.
+   - **Docker:** `frontend/Dockerfile`, `backend/Dockerfile` y `backend/docker-compose.yml`.
+   - **Kubernetes:** Manifiestos declarativos en `k8s/sigan-merced-k8s.yaml` (`Namespace`, `Secret`, `Deployment`, `Service` e `Ingress`).
+   - **GitHub y Hosting Gratuito:** Repositorio público en GitHub + despliegue en sitio gratuito (Vercel / Render + Neon PostgreSQL) para envío al Inbox de Telegram.
 
-### Fase 2: Modelo de Datos y Seguridad
-1. Crear entidades TypeORM en 3FN con `CHECK constraints` de notas (`35/35/20/10`) e índice único `(estudiante_id, materia_id, trimestre_id)`.
-2. Crear migración inicial y script *seed* de la U.E. La Merced B (`80730166`, 18 paralelos `A/B/C`, 14 materias, director inicial Lic. Nelson Boris Monzón).
-3. Implementar `AuthModule` con login institucional (CI/correo + clave) y login estudiantil (RUDE + fecha de nacimiento), `JwtAuthGuard`, `RolesGuard` y `@CurrentUser()`.
+---
 
-### Fase 3: Módulos de Negocio y Auditoría
-1. Implementar `InstitucionModule`, `EstudiantesModule` y `DocentesModule` (incluyendo validación de máximo 2 asesores por paralelo).
-2. Implementar `NotasModule` (cuaderno pedagógico, bloqueo por cierre trimestral e interceptor de `BitacoraAuditoria`).
-3. Implementar `ReportesModule` (centralizador, alertas de riesgo `40–50`, Cuadro de Honor con Window Functions y `GET /api/v1/estudiante/mi-boletin` anti-IDOR).
+## 3. Módulos Autocontenidos de NestJS (`backend/src/modules/`)
 
-### Fase 4: Adaptación del Frontend (`frontend/`)
-1. Renombrar `SIGEN-EDU` a `SIGAN-MERCED` y actualizar paleta/títulos a U.E. La Merced B (`RUE: 80730166`, Turno Tarde).
-2. Eliminar referencias a Primaria y a cobro de matrículas; dejar solo 1° a 6° de Secundaria con paralelos A, B y C.
-3. Reemplazar `storageService.js` (`localStorage`) por un cliente HTTP (`axios` o `fetch` con interceptor JWT) conectado a `http://localhost:3000/api/v1`.
-4. Agregar pantallas de Login por rol, vista de **Asesor de Curso** (todas las materias de su paralelo) y **Portal Estudiantil** (mi boletín).
+1. **`institucion` (`InstitucionModule`):** Configuración de la U.E. La Merced B (`RUE: 80730166`, Turno Tarde), autoridad dinámica (`Lic. Nelson Boris Monzón`), cierres trimestrales y las 14 asignaturas humanísticas Ley 070.
+2. **`estudiantes` (`EstudiantesModule`):** CRUD del padrón RUDE en los 18 paralelos (`1A..6C`) con **eliminación lógica** (`@DeleteDateColumn`) y restauración.
+3. **`docentes` (`DocentesModule`):** CRUD docente con baja lógica, carga horaria y asignación de **1 o hasta 2 asesores por paralelo**.
+4. **`notas` (`NotasModule`):** Cuaderno pedagógico (`35/35/20/10`), bloqueo por cierre trimestral e interceptor de auditoría.
+5. **`reportes` (`ReportesModule`):** Centralizador estadístico, Cuadro de Honor (`DENSE_RANK`), alertas tempranas (`40..50`), generación de PDF y endpoint estudiantil `GET /api/v1/estudiante/mi-boletin` (Anti-IDOR).
+6. **`auth` y `seguridad` (`AuthModule`, `SeguridadModule`):** Registro con medidor de contraseña + Bcrypt, validación CAPTCHA, control de 3 intentos con bloqueo temporal, recuperación por OTP, `LogAcceso` (`ingreso`/`salida`, IP, browser, fecha/hora) y `BitacoraAuditoria`.
+7. **`agente-ia` (`AgenteIaModule`) y `database` (`DatabaseModule`):** Servicio del agente inteligente `MERCED-IA` y persistencia TypeORM sobre PostgreSQL 16.

@@ -1,5 +1,5 @@
 /* ============================================
-   SIGEN-EDU — CYBER-NEOBRUTAL WINE DESIGN TOKENS
+   SIGAN-MERCED — CYBER-NEOBRUTAL WINE DESIGN TOKENS
    Base: Proyecto 05 (Alex Jamachi)
    Palette: Color Vino Vibrante (No tan oscuro)
    ============================================ */
@@ -107,6 +107,7 @@
   --shadow-hard-teal: 4px 4px 0px var(--teal-700);
 
   /* Ambient & Glows */
+  --nav-bg: rgba(12, 5, 8, 0.90);
   --shadow-ambient: 0 10px 30px rgba(0, 0, 0, 0.6);
   --shadow-glow-wine: 0 0 24px rgba(168, 28, 87, 0.35);
   --shadow-glow-teal: 0 0 20px rgba(52, 211, 153, 0.25);
@@ -115,4 +116,74 @@
   --ease-brutal: cubic-bezier(0.16, 1, 0.3, 1);
   --transition-fast: 0.15s var(--ease-brutal);
   --transition-normal: 0.25s var(--ease-brutal);
+}
+
+/* ============================================
+   TEMA CLARO INSTITUCIONAL (IDEAL PARA PROYECTOR)
+   ============================================ */
+:root[data-theme="light"] {
+  --wine-950: #F4DCE6;
+  --wine-900: #EBC3D4;
+  --wine-850: #DFA5BE;
+  --wine-800: #C87B9D;
+  --wine-700: #A84A73;
+  --wine-600: #9E1B52;
+  --wine-500: #B4235F;
+  --wine-400: #9E1B52;
+  --wine-300: #881337;
+  --wine-200: #6B1235;
+  --wine-100: #FFFFFF;
+  --wine-50:  #FFF5F8;
+
+  --bg-void: #F7F2F5;
+  --bg-canvas: #FDFBFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F8EEF3;
+  --bg-surface-active: #F2E2EB;
+  --bg-nested: #F5EBF0;
+  --bg-overlay: rgba(31, 11, 20, 0.55);
+  --nav-bg: rgba(255, 255, 255, 0.94);
+
+  --teal-900: #D1FAE5;
+  --teal-700: #059669;
+  --teal-600: #047857;
+  --teal-500: #059669;
+  --teal-400: #047857;
+  --teal-300: #065F46;
+
+  --amber-900: #FEF3C7;
+  --amber-700: #B45309;
+  --amber-600: #D97706;
+  --amber-500: #D97706;
+  --amber-400: #B45309;
+
+  --rose-900: #FFE4E6;
+  --rose-700: #BE123C;
+  --rose-600: #E11D48;
+  --rose-500: #E11D48;
+  --rose-400: #BE123C;
+  --rose-300: #9F1239;
+
+  --text-heading: #1F0B14;
+  --text-body: #3A222E;
+  --text-muted: #6E5260;
+  --text-subtle: #8C707E;
+  --text-wine: #9E1B52;
+  --text-teal: #047857;
+  --text-amber: #B45309;
+  --text-inverse: #FFFFFF;
+
+  --border-subtle: 1px solid rgba(158, 27, 82, 0.14);
+  --border-muted: 1.5px solid #EBC3D4;
+  --border-default: 2px solid #C87B9D;
+
+  --shadow-hard-xs: 2px 2px 0px rgba(158, 27, 82, 0.18);
+  --shadow-hard-sm: 3px 3px 0px rgba(158, 27, 82, 0.22);
+  --shadow-hard-md: 4px 4px 0px rgba(158, 27, 82, 0.22);
+  --shadow-hard-lg: 6px 6px 0px rgba(158, 27, 82, 0.25);
+  --shadow-hard-wine: 4px 4px 0px rgba(158, 27, 82, 0.3);
+  --shadow-hard-teal: 4px 4px 0px rgba(4, 120, 87, 0.28);
+  --shadow-ambient: 0 8px 24px rgba(31, 11, 20, 0.08);
+  --shadow-glow-wine: 0 0 18px rgba(158, 27, 82, 0.16);
+  --shadow-glow-teal: 0 0 16px rgba(4, 120, 87, 0.15);
 }

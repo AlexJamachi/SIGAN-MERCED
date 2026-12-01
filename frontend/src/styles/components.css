@@ -1,6 +1,6 @@
 /* ==========================================================================
-   SIGEN-EDU — CYBER-NEOBRUTAL WINE COMPONENTS
-   Base: Proyecto 05 (Stealth Obsidian Violet adaptado a Paleta Vino)
+   SIGAN-MERCED — CYBER-NEOBRUTAL WINE COMPONENTS
+   Unidad Educativa "La Merced B" (RUE: 80730166 • Turno Tarde)
    Author: Alex Jamachi
    ========================================================================== */
 
@@ -102,11 +102,11 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: rgba(12, 5, 8, 0.88);
+  background-color: var(--nav-bg, rgba(12, 5, 8, 0.88));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 2px solid var(--wine-700, #7E1844);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 2px 0px var(--wine-900);
+  box-shadow: var(--shadow-ambient), 0 2px 0px var(--wine-900);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -179,9 +179,9 @@
 }
 
 .nav-link-btn.is-active {
-  color: var(--wine-100);
-  background: rgba(168, 28, 87, 0.22);
-  border: 1px solid var(--wine-600);
+  color: #FFFFFF;
+  background: var(--wine-600);
+  border: 1px solid var(--wine-500);
   box-shadow: var(--shadow-hard-xs);
 }
 
@@ -818,13 +818,13 @@
   bottom: 24px;
   right: 24px;
   z-index: 300;
-  background: rgba(20, 10, 16, 0.96);
+  background: var(--bg-surface);
   border: 2px solid var(--wine-500);
   border-radius: var(--radius-sm);
   padding: 10px 20px;
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: var(--wine-100);
+  color: var(--text-heading);
   box-shadow: var(--shadow-hard-md), var(--shadow-glow-wine);
   backdrop-filter: blur(12px);
   display: flex;
@@ -838,14 +838,350 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* 12. Printable Styles for Bulletin (@media print)
+/* 12. Modals, Role Switcher, Tabs & Sabana Centralizadora
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: var(--bg-overlay, rgba(6, 2, 4, 0.86));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s var(--ease-brutal) forwards;
+}
+
+/* Paginación de Tablas, Vista Previa de Documentos y Página 404 */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 2px solid var(--wine-850);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.pagination-info {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pagination-btn {
+  background: var(--bg-nested);
+  border: 1.5px solid var(--wine-800);
+  border-radius: var(--radius-xs);
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.pagination-btn:hover:not(:disabled) {
+  border-color: var(--wine-500);
+  color: var(--text-heading);
+  background: var(--bg-surface-hover);
+}
+
+.pagination-btn.is-active {
+  background: var(--wine-600);
+  border-color: var(--wine-500);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-hard-xs);
+}
+
+.pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.preview-iframe-wrap {
+  width: 100%;
+  height: 62vh;
+  min-height: 420px;
+  border: 2px solid var(--wine-800);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.not-found-card {
+  max-width: 640px;
+  margin: 40px auto;
+  text-align: center;
+  align-items: center;
+  gap: 18px;
+  padding: 36px 28px;
+}
+
+:root[data-theme="light"] .card-featured {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FDF2F7 100%);
+}
+
+:root[data-theme="light"] .btn-ghost {
+  background: var(--bg-nested);
+  color: var(--text-heading);
+  border-color: var(--wine-850);
+}
+
+:root[data-theme="light"] .btn-outline {
+  color: var(--wine-600);
+}
+
+:root[data-theme="light"] .code-content {
+  color: var(--text-body);
+}
+
+:root[data-theme="light"] .stealth-table td {
+  border-bottom: 1px solid var(--wine-900);
+}
+
+.modal-dialog {
+  width: 100%;
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 2px solid var(--wine-600);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-hard-lg), var(--shadow-glow-wine);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 18px 24px;
+  background: var(--bg-canvas);
+  border-bottom: 2px solid var(--wine-850);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-body {
+  padding: 22px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-footer {
+  padding: 14px 24px;
+  background: var(--bg-canvas);
+  border-top: 1px solid var(--wine-850);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.grade-input:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  background: rgba(9, 4, 6, 0.55);
+  border-style: dashed;
+}
+
+.stealth-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--bg-nested);
+  border: 2px solid var(--wine-850);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  box-shadow: var(--shadow-hard-xs);
+}
+
+.stealth-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-tech);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 7px 14px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all var(--transition-fast);
+}
+
+.stealth-tab-btn:hover {
+  color: var(--text-heading);
+}
+
+.stealth-tab-btn.is-active {
+  background: var(--wine-600);
+  border-color: var(--wine-400);
+  color: #ffffff;
+  box-shadow: var(--shadow-hard-xs);
+}
+
+.role-trigger-btn {
+  background: rgba(168, 28, 87, 0.16);
+  border: 1.5px solid var(--wine-600);
+  border-radius: var(--radius-sm);
+  padding: 5px 11px;
+  color: var(--text-heading);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-tech);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-hard-xs);
+  transition: all var(--transition-fast);
+}
+
+.role-trigger-btn:hover {
+  border-color: var(--wine-400);
+  background: rgba(168, 28, 87, 0.28);
+  transform: translate(-1px, -1px);
+}
+
+.lock-banner {
+  background: rgba(245, 158, 11, 0.1);
+  border: 2px solid var(--amber-600);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sabana-table th,
+.sabana-table td {
+  padding: 9px 8px;
+  font-size: 0.78rem;
+}
+
+/* 12B. Agente Inteligente Pedagógico & Adaptabilidad Móvil Completa
+   ========================================================================== */
+.ai-fab-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 220;
+  background: linear-gradient(135deg, var(--wine-600), var(--teal-700));
+  border: 2px solid var(--teal-400);
+  color: #ffffff;
+  border-radius: 9999px;
+  padding: 12px 18px;
+  font-family: var(--font-tech);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow-hard-md), var(--shadow-glow-teal);
+  transition: transform var(--transition-fast);
+}
+
+.ai-fab-btn:hover {
+  transform: translate(-2px, -2px);
+}
+
+.ai-drawer {
+  position: fixed;
+  bottom: 80px;
+  right: 24px;
+  width: 410px;
+  max-width: calc(100vw - 24px);
+  height: 540px;
+  max-height: calc(100vh - 110px);
+  z-index: 230;
+  background: var(--bg-surface);
+  border: 2px solid var(--teal-500);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-hard-lg), var(--shadow-glow-teal);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeIn 0.2s var(--ease-brutal) forwards;
+}
+
+@media (max-width: 640px) {
+  .showcase-container {
+    padding: 14px 10px;
+    gap: 28px;
+  }
+  .card-stealth {
+    padding: 16px 14px;
+  }
+  .boletin-print-wrapper {
+    padding: 16px 12px !important;
+  }
+  .modal-backdrop {
+    padding: 8px;
+  }
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 14px;
+  }
+  .stealth-tabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .stealth-tab-btn {
+    white-space: nowrap;
+    font-size: 0.72rem;
+    padding: 6px 10px;
+  }
+  .ai-drawer {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: 72px;
+  }
+  .ai-fab-btn {
+    right: 14px;
+    bottom: 14px;
+    padding: 10px 14px;
+  }
+}
+
+/* 13. Printable Styles for Bulletin (@media print)
    ========================================================================== */
 @media print {
   body {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #111111 !important;
   }
-  .stealth-nav, #particleCanvas, .no-print {
+  .stealth-nav, #particleCanvas, .no-print, .shortcut-toast {
     display: none !important;
   }
   .showcase-container {
@@ -854,9 +1190,18 @@
   }
   .boletin-print-wrapper {
     background: #ffffff !important;
-    color: #000000 !important;
-    border: 2px solid #000000 !important;
+    color: #111111 !important;
+    border: 2px solid #222222 !important;
     box-shadow: none !important;
+    padding: 20px 24px !important;
     page-break-inside: avoid;
+  }
+  .boletin-print-wrapper * {
+    color: #111111 !important;
+    border-color: #cccccc !important;
+  }
+  .boletin-print-wrapper th {
+    background: #f3f4f6 !important;
+    color: #111111 !important;
   }
 }

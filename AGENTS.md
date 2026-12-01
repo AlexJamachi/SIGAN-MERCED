@@ -17,7 +17,8 @@ Este archivo es leído automáticamente por Antigravity al abrir el workspace. C
 ## 2. Datos Reales de la Institución Objetivo
 
 * **Unidad Educativa:** Unidad Educativa **"La Merced B"**
-* **Código RUE / SIE:** `80730166`
+* **Código RUE / SIE:** `80730166` (Código SIE Edificio Escolar: `80730052`)
+* **Ubicación Exacta:** **Calle 4, entre Av. Periférica y Av. Costanera, Zona Villa La Merced**, Macrodistrito Periférica, Dirección Distrital La Paz - 3, La Paz - Bolivia (`-16.46632, -68.11900` / `16° 27' 59" S, 68° 07' 08" O`).
 * **Turno:** Turno Tarde
 * **Nivel y Modalidad:** Secundaria Comunitaria Productiva — **Humanístico regular** (**NO** cuenta con Bachillerato Técnico Humanístico / BTH; maneja las 14 asignaturas humanísticas regulares de la Ley 070).
 * **Cursos y Paralelos:** **1° a 6° de Secundaria**, paralelos **A, B y C** por cada grado (**18 paralelos** en total: `1A`..`6C`).
