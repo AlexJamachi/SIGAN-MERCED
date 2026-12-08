@@ -111,7 +111,7 @@ export default function PortalEstudianteView({
           paddingBottom: '16px',
           marginBottom: '20px'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
             <img
               src="/logo-merced.jpg"
               alt="Escudo U.E. La Merced Secundaria"

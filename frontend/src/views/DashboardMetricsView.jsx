@@ -55,7 +55,7 @@ export default function DashboardMetricsView({
           </p>
         </div>
 
-        <div className="showcase-row">
+        <div className="showcase-row filter-field">
           <select
             className="stealth-select"
             style={{ width: 'auto', minWidth: '200px' }}

@@ -244,9 +244,9 @@ export default function CalificacionesMatrixView({
 
       {/* Barra de Filtros */}
       <div className="card-stealth" style={{ padding: '16px 20px', gap: '14px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
+        <div className="filter-toolbar">
           {/* Selector Paralelo Secundaria */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="filter-field">
             <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>PARALELO:</span>
             <select
               className="stealth-select"
@@ -261,10 +261,11 @@ export default function CalificacionesMatrixView({
           </div>
 
           {/* Selector Asignatura Humanística */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '260px' }}>
+          <div className="filter-field" style={{ flex: '1 1 220px', minWidth: 0 }}>
             <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>ASIGNATURA:</span>
             <select
               className="stealth-select"
+              style={{ flex: 1, minWidth: 0 }}
               value={selectedMateria}
               onChange={(e) => setSelectedMateria(e.target.value)}
             >
@@ -275,7 +276,7 @@ export default function CalificacionesMatrixView({
           </div>
 
           {/* Selector Trimestral */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="filter-field">
             <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--wine-300)' }}>TRIMESTRE:</span>
             <div className="nav-trimester-toggle">
               {['T1', 'T2', 'T3'].map((t) => (
@@ -296,7 +297,7 @@ export default function CalificacionesMatrixView({
 
         {/* Buscador y KPIs de Aula */}
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px', paddingTop: '10px', borderTop: '1px solid var(--wine-900)' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: '240px', maxWidth: '400px' }}>
+          <div className="filter-search">
             <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
               type="text"
@@ -311,7 +312,7 @@ export default function CalificacionesMatrixView({
             />
           </div>
 
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="kpi-badge-group">
             <span className="stealth-badge badge-teal">
               <UserCheck size={12} /> {aprobadosCount} Aprobados (&ge;51)
             </span>

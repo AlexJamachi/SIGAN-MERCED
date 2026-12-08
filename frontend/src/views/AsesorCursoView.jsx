@@ -131,7 +131,7 @@ export default function AsesorCursoView({
       {/* Ficha del Curso Asesorado */}
       <div className="card-stealth card-featured" style={{ padding: '18px 22px', gap: '14px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="filter-field" style={{ gap: '12px' }}>
             <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
               CURSO TUTORADO:
             </span>

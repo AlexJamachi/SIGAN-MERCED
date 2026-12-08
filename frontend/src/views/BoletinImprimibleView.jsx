@@ -82,7 +82,7 @@ export default function BoletinImprimibleView({
           </p>
         </div>
 
-        <div className="showcase-row">
+        <div className="showcase-row filter-field">
           <select
             className="stealth-select"
             style={{ width: 'auto', minWidth: '165px' }}
@@ -165,7 +165,7 @@ export default function BoletinImprimibleView({
             </div>
           </div>
 
-          <div style={{ textAlign: 'right' }}>
+          <div className="boletin-header-meta">
             <span className="stealth-badge badge-wine" style={{ fontSize: '0.8rem', padding: '5px 12px' }}>
               GESTIÓN ESCOLAR {institucion.gestionActiva}
             </span>

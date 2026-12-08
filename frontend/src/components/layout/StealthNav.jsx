@@ -118,35 +118,13 @@ export default function StealthNav({
           <img
             src="/logo-merced.jpg"
             alt="Escudo U.E. La Merced Secundaria"
-            style={{
-              width: '36px',
-              height: '42px',
-              objectFit: 'contain',
-              borderRadius: '4px',
-              background: '#fff',
-              padding: '1px',
-              border: '1.5px solid var(--wine-500)'
-            }}
+            className="nav-brand-logo"
           />
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
-            <span style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 800,
-              fontSize: '1.14rem',
-              letterSpacing: '-0.02em',
-              color: 'var(--text-heading)'
-            }}>
+            <span className="nav-brand-title">
               SIGAN-<span style={{ color: 'var(--wine-400)', fontFamily: 'var(--font-display)' }}>MERCED</span>
             </span>
-            <span style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.62rem',
-              color: 'var(--text-muted)',
-              letterSpacing: '0.05em',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px'
-            }}>
+            <span className="nav-brand-subtitle">
               U.E. LA MERCED B • {backendOnline ? 'API NESTJS' : 'MODO LOCAL'}
             </span>
           </div>
@@ -213,7 +191,7 @@ export default function StealthNav({
           {/* Botón Agente Inteligente */}
           <button
             type="button"
-            className="btn-stealth btn-teal btn-sm"
+            className="btn-stealth btn-teal btn-sm hide-xs"
             style={{ padding: '5px 9px', fontSize: '0.72rem' }}
             onClick={onToggleAiAgent}
             title="Abrir Agente Inteligente Pedagógico"
@@ -237,7 +215,7 @@ export default function StealthNav({
           {/* Cerrar Sesión */}
           <button
             type="button"
-            className="btn-stealth btn-ghost btn-icon btn-sm"
+            className="btn-stealth btn-ghost btn-icon btn-sm hide-xs"
             style={{ width: '32px', height: '32px', color: 'var(--rose-400)' }}
             onClick={onLogout}
             title="Cerrar Sesión (Registra SALIDA)"
@@ -259,9 +237,9 @@ export default function StealthNav({
       {/* Menú Móvil */}
       {mobileMenuOpen && (
         <div className="nav-mobile-menu">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '8px', borderBottom: '1px solid var(--wine-850)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', paddingBottom: '8px', borderBottom: '1px solid var(--wine-850)' }}>
             <span style={{ fontSize: '0.78rem', color: 'var(--wine-300)', fontFamily: 'var(--font-mono)' }}>
-              {session?.rol}: {session?.nombre}
+              {session?.rol}: {session?.nombre} • {backendOnline ? 'API NESTJS' : 'MODO LOCAL'}
             </span>
             {session?.rol !== 'ESTUDIANTE' && (
               <div className="nav-trimester-toggle">
@@ -298,6 +276,42 @@ export default function StealthNav({
               </button>
             );
           })}
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', paddingTop: '10px', borderTop: '1px solid var(--wine-850)' }}>
+            <button
+              type="button"
+              className="btn-stealth btn-teal btn-sm"
+              style={{ flex: '1 1 130px' }}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onToggleAiAgent();
+              }}
+            >
+              <Bot size={15} /> Agente MERCED-IA
+            </button>
+            <button
+              type="button"
+              className="btn-stealth btn-outline btn-sm"
+              style={{ flex: '1 1 130px' }}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenLoginModal();
+              }}
+            >
+              <KeyRound size={15} /> Cambiar Rol / Acceso
+            </button>
+            <button
+              type="button"
+              className="btn-stealth btn-ghost btn-sm"
+              style={{ flex: '1 1 130px', color: 'var(--rose-400)', borderColor: 'var(--rose-700)' }}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onLogout();
+              }}
+            >
+              <LogOut size={15} /> Cerrar Sesión
+            </button>
+          </div>
         </div>
       )}
     </>

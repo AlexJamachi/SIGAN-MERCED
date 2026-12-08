@@ -366,10 +366,10 @@ export default function EstudiantesView({
 
       {/* Filtros */}
       <div className="card-stealth" style={{ padding: '16px 20px', gap: '14px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="filter-toolbar">
           {!modoPapelera && (
             <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="filter-field">
                 <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>GRADO:</span>
                 <div className="stealth-tabs">
                   {['Todos', '1', '2', '3', '4', '5', '6'].map((g) => (
@@ -390,7 +390,7 @@ export default function EstudiantesView({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="filter-field">
                 <span style={{ fontFamily: 'var(--font-tech)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>PARALELO:</span>
                 <select
                   className="stealth-select"
@@ -410,7 +410,7 @@ export default function EstudiantesView({
             </>
           )}
 
-          <div style={{ position: 'relative', minWidth: '250px', flex: 1, maxWidth: '380px' }}>
+          <div className="filter-search">
             <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
               type="text"

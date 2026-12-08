@@ -170,7 +170,7 @@ export default function InstitucionMallaView({
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
             gap: '10px',
             background: 'var(--bg-nested)',
             border: '1px solid var(--wine-900)',
@@ -210,7 +210,7 @@ export default function InstitucionMallaView({
             </span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: '12px' }}>
+          <div className="form-grid-2-narrow">
             <div className="stealth-form-group">
               <label className="stealth-label">Gestión</label>
               <input
@@ -384,7 +384,7 @@ export default function InstitucionMallaView({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', paddingTop: '8px', borderTop: '1px solid var(--wine-900)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px', paddingTop: '8px', borderTop: '1px solid var(--wine-900)' }}>
               <div>
                 <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>ZONA / MACRODISTRITO</span>
                 <div style={{ fontWeight: 700, color: 'var(--wine-200)', fontSize: '0.85rem' }}>
@@ -399,7 +399,7 @@ export default function InstitucionMallaView({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', paddingTop: '8px', borderTop: '1px solid var(--wine-900)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px', paddingTop: '8px', borderTop: '1px solid var(--wine-900)' }}>
               <div>
                 <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>COORDENADAS GPS (DECIMALES)</span>
                 <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--amber-400)', fontSize: '0.84rem' }}>
@@ -581,7 +581,7 @@ export default function InstitucionMallaView({
         )}
       >
         <form id="editMatForm" onSubmit={handleSaveMat} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: '12px' }}>
+          <div className="form-grid-2-narrow">
             <div className="stealth-form-group">
               <label className="stealth-label">Código</label>
               <input
@@ -604,7 +604,7 @@ export default function InstitucionMallaView({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px', gap: '12px' }}>
+          <div className="form-grid-2-right">
             <div className="stealth-form-group">
               <label className="stealth-label">Campo de Saberes y Conocimientos</label>
               <select

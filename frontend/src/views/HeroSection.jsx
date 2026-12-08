@@ -148,21 +148,9 @@ export default function HeroSection({
         </div>
 
         {/* Ubicación Geográfica Exacta en Portada */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexWrap: 'wrap',
-          gap: '8px 14px',
-          background: 'rgba(16, 185, 129, 0.07)',
-          border: '1px solid var(--teal-700)',
-          borderRadius: '999px',
-          padding: '7px 18px',
-          fontSize: '0.8rem',
-          color: 'var(--text-body)'
-        }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <MapPin size={14} color="var(--teal-400)" />
+        <div className="hero-location-pill">
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '6px' }}>
+            <MapPin size={14} color="var(--teal-400)" style={{ flexShrink: 0 }} />
             <strong style={{ color: 'var(--teal-300)' }}>Ubicación Exacta:</strong>
             <span>{institucion.direccion} ({institucion.macrodistrito ? `Macrodistrito ${institucion.macrodistrito}` : 'La Paz'} • {institucion.coordenadasDMS})</span>
           </span>

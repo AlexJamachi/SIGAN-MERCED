@@ -600,7 +600,7 @@ export default function LoginModal({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
             <div className="stealth-form-group">
               <label className="stealth-label">Cédula de Identidad (CI)</label>
               <input
@@ -730,7 +730,7 @@ export default function LoginModal({
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                 <div className="stealth-form-group">
                   <label className="stealth-label">Código OTP (6 díg.)</label>
                   <input
@@ -756,7 +756,7 @@ export default function LoginModal({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between' }}>
                 <button type="button" className="btn-stealth btn-ghost btn-sm" onClick={() => setRecStep(1)}>
                   Volver al Paso 1
                 </button>
@@ -837,8 +837,8 @@ export default function LoginModal({
   // Modo pantalla completa cuando el usuario cerró sesión
   if (isStandaloneScreen) {
     return (
-      <div className="showcase-container" style={{ maxWidth: '820px', paddingTop: '42px' }}>
-        <div className="card-stealth card-featured" style={{ padding: '28px 30px', gap: '18px' }}>
+      <div className="showcase-container login-standalone-wrap">
+        <div className="card-stealth card-featured login-standalone-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', borderBottom: '2px solid var(--wine-850)', paddingBottom: '16px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
               <img
